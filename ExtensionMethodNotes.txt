@@ -1,0 +1,14 @@
+Extension Method = You can add them in C sharp, outside your actual class, but they work like part of your class. 
+
+builder.Services.AddControllersWithViews();
+
+In this AddControllersWithViews() is an extension method
+
+Services is an IServiceCollection -> that is it's type
+
+there is no AddControllersWithViews() defined within it's class
+
+So how does it work?
+
+Let's try create an extension method for the builder:
+

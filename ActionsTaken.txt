@@ -1,0 +1,3 @@
+Actions taken:
+
+- Moved App set up into it's own Extension Method (Setup)
