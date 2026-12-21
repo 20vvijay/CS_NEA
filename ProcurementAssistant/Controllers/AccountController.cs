@@ -3,12 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ProcurementAssistant.Controllers
 {
-    public class LoginController : Controller
+    public class AccountController : Controller
     {
         // GET: HomeController1
-        public ActionResult Index()
+        public ActionResult Login()
         {
             return View();
         }
+
+
     }
 }

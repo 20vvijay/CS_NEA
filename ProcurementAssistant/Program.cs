@@ -1,23 +1,40 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 namespace ProcurementAssistant;
 
 public class Program
 {
     public static void Main(string[] args)
     {
-        var builder = WebApplication.CreateBuilder(args);
-        // Add services to the container.z
-        builder.Services.AddControllersWithViews();
-
+        // creating the application builder
+        // adding services to the builder
+        var builder = WebApplication.CreateBuilder(args)
+            .AddServices();
+        // building the application
         var app = builder.Build();
-        app.Setup().Run();
+        // using the services in the application
+        // running the application
+        app.RegisteringServices()
+            .Run();
     }
 }
 
 public static class Extensions
 {
+    
+    public static WebApplicationBuilder AddServices(this WebApplicationBuilder builder)
+    {
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme,
+                options => builder.Configuration.Bind("CookieSettings", options));
+
+        builder.Services.AddControllersWithViews();
+        return builder;
+    }
+
     // Set up the builder
 
-    public static WebApplication Setup(this WebApplication app)
+    public static WebApplication RegisteringServices(this WebApplication app)
     {
         // Configure the HTTP request pipeline.
         if (!app.Environment.IsDevelopment())
@@ -41,3 +58,9 @@ public static class Extensions
         return app;
     }
 }
+
+// creating the application builder
+// adding services to the builder
+// building the application
+// using the services in the application
+// running the application

@@ -1,3 +1,25 @@
 Actions taken:
 
-- Moved App set up into it's own Extension Method (Setup)
+- Moved App set up into it's own Extension Method (RegisteringServices)
+
+app.UseAuthorization(); 
+
+
+--------
+
+Creating a new Controller for Logins (a Login Controller)
+- There are three types of controller, I think MVC with read/write actions might work
+
+added a login controller, and then created a login page in views
+
+made a list of what program.cs is currently doing in comments:
+// creating the application builder
+// adding services to the builder
+// building the application
+// using the services in the application
+// running the application
+
+and encapsulated the adding services to the builder section (adding to the static class of Extensions)
+
+added an attribute called 'Authorise' to 'HomeControllers' to make this controller action requiring authorisation -> and the actions of HomeControllers are Index, Privacy and Error -> aka, to show those pages, one must be authorised
+
