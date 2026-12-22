@@ -7,6 +7,18 @@
     <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Create Tables/003.Permissions.sql" />
     <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Create Tables/004.RolePermissions.sql" />
   </Folder>
+  <Folder Name="/Solution Items/SQL/Drop Tables/">
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Drop Tables/045.DropRolePermissions.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Drop Tables/046.DropPermissions.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Drop Tables/047.DropUsers.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Drop Tables/048.DropRoles.sql" />
+  </Folder>
+  <Folder Name="/Solution Items/SQL/Insert Data/">
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Insert Data/001.InsertRoles.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Insert Data/002.InsertUsers.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Insert Data/003.InsertPermissions.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Insert Data/004.InsertRolePermissions.sql" />
+  </Folder>
   <Project Path="../ProcurementAssistantTests/ProcurementAssistantTests.csproj" />
   <Project Path="ProcurementAssistant.csproj" />
 </Solution>

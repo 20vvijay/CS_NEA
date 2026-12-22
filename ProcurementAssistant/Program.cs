@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using ProcurementAssistant.Services;
 
 namespace ProcurementAssistant;
 
@@ -28,6 +29,7 @@ public static class Extensions
             .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme,
                 options => builder.Configuration.Bind("CookieSettings", options));
 
+        builder.Services.AddUserService();
         builder.Services.AddControllersWithViews();
         return builder;
     }

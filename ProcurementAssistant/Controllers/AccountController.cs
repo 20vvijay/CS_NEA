@@ -6,12 +6,20 @@ using ProcurementAssistant.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.StaticFiles.Infrastructure;
+using ProcurementAssistant.Services;
 
 namespace ProcurementAssistant.Controllers
 {
     [AutoValidateAntiforgeryToken]
     public class AccountController : Controller
     {
+        private IUserService _userService;
+
+        public AccountController(IUserService userService)
+        {
+            _userService = userService;
+        }
+
         // GET: AccountController
         public IActionResult Login()
         {
@@ -28,11 +36,16 @@ namespace ProcurementAssistant.Controllers
             }
 
             // Replace this mock check with verification against a user store.
-            if (model.Username == "admin" && model.Password == "password")
+            if (_userService.IsAuthenticatedUser(model.Username, model.Password))
             {
+                User user = _userService.GetByUsername(model.Username);
                 var claims = new[]
                 {
-                    new Claim(ClaimTypes.Name, model.Username!)
+                    new Claim(ClaimTypes.Name, user.UserName!),
+                    new Claim(ClaimTypes.Role, user.RoleId.ToString()),
+                    new Claim(ClaimTypes.Email, user.EmailAddress!),
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString())
+
                 };
                 var identity = new ClaimsIdentity(
                     claims,
