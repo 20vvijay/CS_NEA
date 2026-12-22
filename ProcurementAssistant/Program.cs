@@ -47,7 +47,8 @@ public static class Extensions
         app.UseHttpsRedirection();
         app.UseRouting();
 
-        app.UseAuthorization();
+        app.UseAuthentication(); // 1. Identifies the user
+        app.UseAuthorization(); // 2. Enforce roles/policies
 
         app.MapStaticAssets();
         app.MapControllerRoute(

@@ -1,11 +1,18 @@
-﻿@{
+﻿@model ProcurementAssistant.Models.LoginViewModel
+
+@{
     ViewData["Title"] = "Login Page";
 }
 
-<form method="post">
-    Username: <input id="Username" type="text"  />
-    
-    Password: <input id="Password" type="password" />
+<form asp-controller="Account" asp-action="Login" method="post">
+    <div>
+        <label asp-for="Username">Username: </label>
+        <input asp-for="Username" type="text" />
+    </div>
+    <div>
+        <label asp-for="Password">Password: </label>
+        <input asp-for="Password" type="password" />
+    </div>
 
-    <input id="btnSubmit" type="submit" value="submit" />
+    <button type="submit">Log in</button>
 </form>
