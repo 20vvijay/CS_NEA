@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/Solution Items/" />
+  <Folder Name="/Solution Items/SQL/" />
+  <Folder Name="/Solution Items/SQL/Create Tables/">
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Create Tables/001.Roles.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Create Tables/002.Users.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Create Tables/003.Permissions.sql" />
+    <File Path="../../20vvijay/CS_NEA_Old/src/SQL/Create Tables/004.RolePermissions.sql" />
+  </Folder>
   <Project Path="../ProcurementAssistantTests/ProcurementAssistantTests.csproj" />
   <Project Path="ProcurementAssistant.csproj" />
 </Solution>

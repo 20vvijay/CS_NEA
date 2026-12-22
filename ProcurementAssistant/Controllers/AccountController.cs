@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using System.Runtime.InteropServices.JavaScript;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProcurementAssistant.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.StaticFiles.Infrastructure;
 
 namespace ProcurementAssistant.Controllers
 {
@@ -22,7 +24,7 @@ namespace ProcurementAssistant.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(model);
+                return RedirectToAction("Error", "Home");
             }
 
             // Replace this mock check with verification against a user store.

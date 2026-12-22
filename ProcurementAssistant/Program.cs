@@ -8,10 +8,10 @@ public class Program
     {
         // creating the application builder
         // adding services to the builder
-        var builder = WebApplication.CreateBuilder(args)
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(args)
             .AddServices();
         // building the application
-        var app = builder.Build();
+        WebApplication app = builder.Build();
         // using the services in the application
         // running the application
         app.RegisteringServices()
