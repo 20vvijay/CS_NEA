@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ProcurementAssistant/ProcurementAssistant.csproj" />
+  <Project Path="ProcurementAssistantTests/ProcurementAssistantTests.csproj" />
+</Solution>
