@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace DatabaseScriptExecuter;
@@ -14,7 +15,17 @@ internal sealed class ScriptRunner
 {
     private readonly DatabaseSettings _settings;
 
-    public ScriptRunner(DatabaseSettings settings) => _settings = settings;
+    public ScriptRunner(IOptions<DatabaseSettings> options) => _settings = options.Value;
+
+    /// <summary>
+    /// Says which database and scripts are about to be used, before anything runs.
+    /// </summary>
+    public void Announce()
+    {
+        Console.WriteLine($"Target: {_settings.Describe()}");
+        Console.WriteLine($"Scripts: {Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, _settings.ScriptRoot))}");
+        Console.WriteLine();
+    }
 
     public async Task<int> RunFolderAsync(string folderName, CancellationToken cancellationToken)
     {

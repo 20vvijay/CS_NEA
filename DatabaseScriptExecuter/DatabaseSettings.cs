@@ -1,18 +1,20 @@
-using System.Text.Json;
 using MySqlConnector;
 
 namespace DatabaseScriptExecuter;
 
 /// <summary>
-/// Where the database is and where the scripts are. Everything except the
-/// password, which is read from an environment variable so that no secret is
-/// ever written into a file that could be committed.
+/// Where the database is and where the scripts are, bound from the "Database"
+/// section of the configuration. The password is kept apart from the rest: it
+/// comes from an environment variable, so that no secret is ever written into
+/// a file that could be committed.
 /// </summary>
 internal sealed class DatabaseSettings
 {
+    public const string SectionName = "Database";
+
     public const string PasswordVariable = "STOCKROUTE_DB_PASSWORD";
 
-    public string Server { get; init; } = " 77.37.35.4";
+    public string Server { get; init; } = string.Empty;
 
     public uint Port { get; init; } = 3306;
 
@@ -22,36 +24,16 @@ internal sealed class DatabaseSettings
 
     public string SslMode { get; init; } = "Preferred";
 
-    public string ScriptRoot { get; init; } = "../src/SQL";
+    public string ScriptRoot { get; init; } = string.Empty;
 
-    public static DatabaseSettings Load(string appSettingsPath)
-    {
-        if (!File.Exists(appSettingsPath))
-        {
-            throw new FileNotFoundException($"Configuration file not found: {appSettingsPath}");
-        }
-
-        using var document = JsonDocument.Parse(File.ReadAllText(appSettingsPath));
-
-        if (!document.RootElement.TryGetProperty("Database", out var section))
-        {
-            throw new InvalidOperationException(
-                $"'{appSettingsPath}' has no \"Database\" section.");
-        }
-
-        return section.Deserialize<DatabaseSettings>(JsonOptions)
-               ?? throw new InvalidOperationException(
-                   $"The \"Database\" section of '{appSettingsPath}' could not be read.");
-    }
+    public string Password { get; set; } = string.Empty;
 
     /// <summary>
-    /// Builds the connection string, taking the password from the environment.
+    /// Builds the connection string, refusing to if no password was given.
     /// </summary>
     public string BuildConnectionString()
     {
-        var password = Environment.GetEnvironmentVariable(PasswordVariable);
-
-        if (string.IsNullOrEmpty(password))
+        if (string.IsNullOrEmpty(Password))
         {
             throw new InvalidOperationException(
                 $"The {PasswordVariable} environment variable is not set. " +
@@ -64,7 +46,7 @@ internal sealed class DatabaseSettings
             Port = Port,
             Database = Database,
             UserID = UserId,
-            Password = password,
+            Password = Password,
             SslMode = Enum.Parse<MySqlSslMode>(SslMode, ignoreCase: true),
 
             // The scripts hold many statements per file and are sent as one batch.
@@ -81,9 +63,4 @@ internal sealed class DatabaseSettings
     /// Everything the connection string reveals except the password, for logging.
     /// </summary>
     public string Describe() => $"{UserId}@{Server}:{Port}/{Database}";
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
 }
