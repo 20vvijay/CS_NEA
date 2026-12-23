@@ -4,6 +4,7 @@ namespace ProcurementAssistant.Models
     {
         public int Id { get; set; }
         public string? Name { get; set; }
+        public string? Brand { get; set; }
         public ItemType? Type { get; set; }
         public ItemCategory? Category { get; set; }
         public IReadOnlyCollection<Supplier> Suppliers { get; set; }
@@ -19,5 +20,15 @@ namespace ProcurementAssistant.Models
 
         // Calculated, so it can never disagree with Price. Null when there is no measure to divide by.
         public decimal? PricePerUnitOfMeasure => ValueOfMeasure > 0 ? Price / ValueOfMeasure : null;
+
+        // Everything needed to tell similar items apart, e.g. "Milk - Cravendale - 2 l (ID 4)".
+        public string Description
+        {
+            get
+            {
+                string brand = string.IsNullOrEmpty(Brand) ? "" : $" - {Brand}";
+                return $"{Name}{brand} - {ValueOfMeasure:0.###} {UnitOfMeasure} (ID {Id})";
+            }
+        }
     }
 }

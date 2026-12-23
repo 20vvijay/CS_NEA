@@ -1,0 +1,68 @@
+@using System.Globalization
+@model ShoppingList
+
+@{
+    ViewData["Title"] = "Shopping List";
+    CultureInfo uk = CultureInfo.GetCultureInfo("en-GB");
+    string Money(decimal amount) => amount.ToString("C", uk);
+}
+
+<h1>Shopping list for request @Model.RequestId</h1>
+
+@foreach (ShoppingStop stop in Model.Stops)
+{
+    <h2 class="h4 mt-4">@stop.SupplierName - @stop.SiteName</h2>
+    <p>
+        Next open @stop.Opens.ToString("dddd d MMMM, HH:mm", uk) to @stop.Closes.ToString("HH:mm", uk).
+        @stop.DistanceMiles.ToString("0.##", uk) miles away, about @Money(stop.TravelCost) to get there and back.
+    </p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Still in stock</th>
+                    <th scope="col">Needed by</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Discount</th>
+                    <th scope="col">Profit margin</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (ShoppingLine line in stop.Lines)
+                {
+                    <tr>
+                        <td>@line.Item.Description</td>
+                        <td>@line.Item.StockRemaining</td>
+                        <td>@line.Item.NeededBy.ToString("d MMM yyyy", uk)</td>
+                        <td>@Money(line.Offer.Price)</td>
+                        <td>@line.Offer.DiscountPercent.ToString("0.##", uk)%</td>
+                        <td>@(line.ProfitMarginPercent is { } margin ? $"{margin.ToString("0.0", uk)}%" : "Unknown")</td>
+                        <td>@line.Item.Quantity</td>
+                        <td>@Money(line.Total)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.UnavailableItems.Count > 0)
+{
+    <h2 class="h4 mt-4">Not available</h2>
+    <ul>
+        @foreach (UnavailableItem unavailable in Model.UnavailableItems)
+        {
+            <li>@unavailable.Item.Description, needed by @unavailable.Item.NeededBy.ToString("d MMM yyyy", uk): @unavailable.Reason</li>
+        }
+    </ul>
+}
+
+<p class="mt-4">
+    Goods: @Money(Model.GoodsTotal)<br />
+    Travel: @Money(Model.TravelTotal)<br />
+    <strong>Total: @Money(Model.GoodsTotal + Model.TravelTotal)</strong>
+</p>
+<a asp-action="Index">New request</a>

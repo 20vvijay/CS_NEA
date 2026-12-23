@@ -1,75 +1,120 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ProcurementRequestViewModel
+@inject TimeProvider Clock
+
 @{
     ViewData["Title"] = "Procurement Requests";
+    string today = Clock.GetLocalNow().ToString("yyyy-MM-dd");
+
+    // Start with one blank row. After a rejected submission, show the rows that were entered.
+    List<ItemViewModel?> rows = Model.Items.Count > 0 ? [.. Model.Items] : [null];
 }
 
+<h1>@ViewData["Title"]</h1>
 
+@if (Model.AvailableItems.Count == 0)
+{
+    <p>There are no items to choose from yet.</p>
+}
+else
+{
 <form asp-controller="ProcurementRequest" asp-action="Create" method="post">
+<div asp-validation-summary="All" class="text-danger"></div>
 <button class="btn btn-primary mb-3" id="add-row" type="button">Add Row</button>
 <button class="btn btn-primary mb-3" id="submit-requests" type="submit">Submit Requests</button>
 <div class="procurement-request-grid" id="procurement-request-grid" role="table" aria-label="Procurement request items">
     <div class="procurement-request-grid__row" role="row">
         <div class="procurement-request-grid__heading" role="columnheader">Item (ID)</div>
-        <div class="procurement-request-grid__heading" role="columnheader">Quantity</div>
+        <div class="procurement-request-grid__heading" role="columnheader">Still in stock</div>
+        <div class="procurement-request-grid__heading" role="columnheader">Quantity to buy</div>
+        <div class="procurement-request-grid__heading" role="columnheader">Needed by</div>
     </div>
+    @for (int i = 0; i < rows.Count; i++)
+    {
     <div class="procurement-request-grid__row" data-request-row role="row">
         <div role="cell">
-            <select name="Items[0].Id" class="form-select" aria-label="Item and ID" required>
+            <select name="Items[@i].Id" data-field="Id" class="form-select" aria-label="Item and ID" required>
                 <option value="">Select an item</option>
-                <option value="001">option1 (001)</option>
-                <option value="002">option2 (002)</option>
-                <option value="003">option3 (003)</option>
+                @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category?.Name ?? "Other"))
+                {
+                    <optgroup label="@category.Key">
+                        @foreach (Item item in category)
+                        {
+                            <option value="@item.Id" selected="@(item.Id == rows[i]?.Id)">@item.Description</option>
+                        }
+                    </optgroup>
+                }
             </select>
         </div>
-        <div class="procurement-request-grid__quantity" role="cell">
-            <input name="Items[0].Quantity" class="form-control" type="text" inputmode="numeric" pattern="[1-9][0-9]*" aria-label="Quantity" placeholder="Enter quantity" required />
+        <div role="cell">
+            <input name="Items[@i].StockRemaining" data-field="StockRemaining" value="@rows[i]?.StockRemaining" class="form-control" type="number" min="0" max="100000" step="1" aria-label="Still in stock" required />
+        </div>
+        <div role="cell">
+            <input name="Items[@i].Quantity" data-field="Quantity" value="@rows[i]?.Quantity" class="form-control" type="number" min="1" max="100000" step="1" aria-label="Quantity to buy" required />
+        </div>
+        <div class="procurement-request-grid__last-cell" role="cell">
+            <input name="Items[@i].NeededBy" data-field="NeededBy" value="@rows[i]?.NeededBy?.ToString("yyyy-MM-dd")" class="form-control" type="date" min="@today" aria-label="Needed by" required />
             <button class="btn btn-outline-danger" type="button" data-delete-row>Delete</button>
         </div>
     </div>
-    </div>
+    }
+</div>
 </form>
+}
 
 @section Scripts {
     <script>
-
-        function updateRowIndices() {
-            const rows = document.querySelectorAll("[data-request-row]");
-            rows.forEach((row, index) => {
-                const itemSelect = row.querySelector("select");
-                const quantityInput = row.querySelector("input");
-                itemSelect.name = `Items[${index}].Id`;
-                quantityInput.name = `Items[${index}].Quantity`;
-            });
-        }
-
         const requestGrid = document.getElementById("procurement-request-grid");
-        const rowTemplate = requestGrid.querySelector("[data-request-row]").cloneNode(true);
 
-        document.getElementById("add-row").addEventListener("click", function () {
+        // The grid is missing when there are no items to choose from.
+        if (requestGrid) {
+            const rowTemplate = requestGrid.querySelector("[data-request-row]").cloneNode(true);
+            const addRowButton = document.getElementById("add-row");
 
-            const row = rowTemplate.cloneNode(true);
-            const item = row.querySelector("select");
-            const quantity = row.querySelector("input");
-
-            item.disabled = false;
-            item.value = "";
-            quantity.readOnly = false;
-            quantity.value = "";
-
-            requestGrid.appendChild(row);
-            updateRowIndices();
-            item.focus();
-        });
-
-
-        requestGrid.addEventListener("click", function (event) {
-            const deleteButton = event.target.closest("[data-delete-row]");
-            if (deleteButton) {
-                deleteButton.closest("[data-request-row]").remove();
+            // Numbers the rows from 0 with no gaps, which MVC needs to read them back as a list.
+            function updateRowIndices() {
+                const rows = requestGrid.querySelectorAll("[data-request-row]");
+                rows.forEach((row, index) => {
+                    row.querySelectorAll("[data-field]").forEach(field => {
+                        field.name = `Items[${index}].${field.dataset.field}`;
+                    });
+                });
             }
-            updateRowIndices();
-        });
+
+            // Stops an item that is chosen in one row from being chosen in another.
+            function updateItemOptions() {
+                const selects = [...requestGrid.querySelectorAll("select")];
+                const chosen = selects.map(select => select.value);
+                selects.forEach(select => {
+                    for (const option of select.options) {
+                        option.disabled = option.value !== "" && option.value !== select.value && chosen.includes(option.value);
+                    }
+                });
+
+                const itemCount = rowTemplate.querySelectorAll("optgroup option").length;
+                addRowButton.disabled = selects.length >= itemCount;
+            }
+
+            addRowButton.addEventListener("click", function () {
+                const row = rowTemplate.cloneNode(true);
+                row.querySelectorAll("[data-field]").forEach(field => field.value = "");
+
+                requestGrid.appendChild(row);
+                updateRowIndices();
+                updateItemOptions();
+                row.querySelector("select").focus();
+            });
+
+            requestGrid.addEventListener("click", function (event) {
+                const deleteButton = event.target.closest("[data-delete-row]");
+                if (deleteButton) {
+                    deleteButton.closest("[data-request-row]").remove();
+                    updateRowIndices();
+                    updateItemOptions();
+                }
+            });
+
+            requestGrid.addEventListener("change", updateItemOptions);
+            updateItemOptions();
+        }
     </script>
 }
