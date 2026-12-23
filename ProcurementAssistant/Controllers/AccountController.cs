@@ -42,7 +42,7 @@ namespace ProcurementAssistant.Controllers
         // POST: AccountController
 
         [HttpPost]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(LoginModel model)
         {
             if (!ModelState.IsValid)
             {

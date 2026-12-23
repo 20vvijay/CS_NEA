@@ -11,12 +11,12 @@ public class PasswordHashingTests
     {
         // Arrange
         UserService userService = new UserService();
-        LoginViewModel model = new LoginViewModel
+        LoginModel model = new LoginModel
         {
             Username = "testuser",
             Password = "password123"
         };
-        PasswordHasher<LoginViewModel> hasher = new PasswordHasher<LoginViewModel>();
+        PasswordHasher<LoginModel> hasher = new PasswordHasher<LoginModel>();
 
         // Act
         string passwordHash = userService.HashPassword(model);

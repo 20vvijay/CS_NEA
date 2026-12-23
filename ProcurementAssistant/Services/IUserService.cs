@@ -8,7 +8,7 @@ namespace ProcurementAssistant.Services;
 
 public interface IUserService
 {
-    bool IsAuthenticatedUser(LoginViewModel model);
+    bool IsAuthenticatedUser(LoginModel model);
     User? GetByUsername(string username);
 }
 
@@ -16,10 +16,10 @@ public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserServic
 {
     private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
-    public bool IsAuthenticatedUser(LoginViewModel model)
+    public bool IsAuthenticatedUser(LoginModel model)
     {  
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
-        PasswordHasher<LoginViewModel> hasher = new PasswordHasher<LoginViewModel>();
+        PasswordHasher<LoginModel> hasher = new PasswordHasher<LoginModel>();
 
         // using means that dbconnection will be disposed of when the method exits, ensuring proper resource management.
         UserCredentials user = dbConnection.QuerySingle<UserCredentials>("SELECT username, passwordHash FROM Users WHERE Username = @Username", new { Username = model.Username });
@@ -39,9 +39,9 @@ public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserServic
         return dbConnection.QuerySingleOrDefault<User>("SELECT userId, username, emailAddress, roleId FROM Users WHERE Username = @Username", new { Username = username });
     }
 
-    public string HashPassword(LoginViewModel model)
+    public string HashPassword(LoginModel model)
     {
-        PasswordHasher<LoginViewModel> hasher = new PasswordHasher<LoginViewModel>();
+        PasswordHasher<LoginModel> hasher = new PasswordHasher<LoginModel>();
 
         string passwordHash = hasher.HashPassword(model, model.Password);
 
