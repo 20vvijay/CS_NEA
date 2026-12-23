@@ -16,6 +16,7 @@ public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserServic
 {
     private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
 
+
     public bool IsAuthenticatedUser(LoginModel model)
     {  
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();

@@ -31,6 +31,7 @@ public static class Extensions
 
         builder.Services.AddDbConnectionFactory();
         builder.Services.AddUserService();
+        builder.Services.AddItemService();
         builder.Services.AddControllersWithViews();
         return builder;
     }

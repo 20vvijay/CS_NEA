@@ -1,3 +1,4 @@
+using FakeItEasy;
 using Microsoft.AspNetCore.Identity;
 using ProcurementAssistant.Models;
 using ProcurementAssistant.Services;
@@ -10,7 +11,8 @@ public class PasswordHashingTests
     public void HashPassword()
     {
         // Arrange
-        UserService userService = new UserService();
+        IDbConnectionFactory connectionFactory = A.Fake<IDbConnectionFactory>();
+        UserService userService = new UserService(connectionFactory);
         LoginModel model = new LoginModel
         {
             Username = "testuser",
