@@ -55,7 +55,7 @@ namespace ProcurementAssistant.Controllers
                 User user = _userService.GetByUsername(model.Username);
                 var claimsList = new List<Claim>();
 
-                AddClaimIfValid(claimsList, ClaimTypes.NameIdentifier, user.UserId);
+                AddClaimIfValid(claimsList, ClaimTypes.NameIdentifier, user.Id);
                 AddClaimIfNotEmpty(claimsList, ClaimTypes.Name, user.UserName);
                 AddClaimIfNotEmpty(claimsList, ClaimTypes.Email, user.EmailAddress);
                 AddClaimIfValid(claimsList, ClaimTypes.Role, user.RoleId);

@@ -2,6 +2,7 @@ namespace ProcurementAssistant.Models
 {
     public class Delivery
     {
+        public int Id { get; set; }
         public DateOnly Date { get; set; }
         public Supplier? Supplier { get; set; }
         public List<Item> Items { get; set; } = [];

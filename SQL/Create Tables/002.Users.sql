@@ -6,7 +6,7 @@
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS Users
 (
-    userId       INT     NOT NULL AUTO_INCREMENT,
+    id       INT     NOT NULL AUTO_INCREMENT,
     username     VARCHAR(30)  NOT NULL,
     forename     VARCHAR(50)  NULL,
     surname      VARCHAR(50)  NULL,
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS Users
     createdUtc   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     lastLoginUtc DATETIME     NULL,
 
-    PRIMARY KEY (userId),
+    PRIMARY KEY (id),
     UNIQUE KEY ux_Users_username (username),
     KEY ix_Users_roleId (roleId),
     CONSTRAINT fk_Users_Roles

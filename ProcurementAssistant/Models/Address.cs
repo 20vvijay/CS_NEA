@@ -1,6 +1,6 @@
 namespace ProcurementAssistant.Models
 {
-    public class Address
+    public record Address
     {
         public string? FirstLine { get; set; }
         public string? SecondLine { get; set; }
