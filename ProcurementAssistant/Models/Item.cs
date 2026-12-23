@@ -15,6 +15,8 @@ namespace ProcurementAssistant.Models
         public string? UnitOfMeasure { get; set; }
         public decimal Price { get; set; }
 
+        // public int Quantity {get; set; }
+
         // Calculated, so it can never disagree with Price. Null when there is no measure to divide by.
         public decimal? PricePerUnitOfMeasure => ValueOfMeasure > 0 ? Price / ValueOfMeasure : null;
     }

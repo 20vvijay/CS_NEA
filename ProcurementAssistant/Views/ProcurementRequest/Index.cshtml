@@ -5,9 +5,10 @@
     ViewData["Title"] = "Procurement Requests";
 }
 
+
+<form asp-controller="ProcurementRequest" asp-action="Create" method="post">
 <button class="btn btn-primary mb-3" id="add-row" type="button">Add Row</button>
 <button class="btn btn-primary mb-3" id="submit-requests" type="submit">Submit Requests</button>
-
 <div class="procurement-request-grid" id="procurement-request-grid" role="table" aria-label="Procurement request items">
     <div class="procurement-request-grid__row" role="row">
         <div class="procurement-request-grid__heading" role="columnheader">Item (ID)</div>
@@ -15,7 +16,7 @@
     </div>
     <div class="procurement-request-grid__row" data-request-row role="row">
         <div role="cell">
-            <select class="form-select" aria-label="Item and ID" required>
+            <select name="Items[0].Id" class="form-select" aria-label="Item and ID" required>
                 <option value="">Select an item</option>
                 <option value="001">option1 (001)</option>
                 <option value="002">option2 (002)</option>
@@ -23,14 +24,25 @@
             </select>
         </div>
         <div class="procurement-request-grid__quantity" role="cell">
-            <input class="form-control" type="text" inputmode="numeric" pattern="[1-9][0-9]*" aria-label="Quantity" placeholder="Enter quantity" required />
+            <input name="Items[0].Quantity" class="form-control" type="text" inputmode="numeric" pattern="[1-9][0-9]*" aria-label="Quantity" placeholder="Enter quantity" required />
             <button class="btn btn-outline-danger" type="button" data-delete-row>Delete</button>
         </div>
     </div>
-</div>
+    </div>
+</form>
 
 @section Scripts {
     <script>
+
+        function updateRowIndices() {
+            const rows = document.querySelectorAll("[data-request-row]");
+            rows.forEach((row, index) => {
+                const itemSelect = row.querySelector("select");
+                const quantityInput = row.querySelector("input");
+                itemSelect.name = `Items[${index}].Id`;
+                quantityInput.name = `Items[${index}].Quantity`;
+            });
+        }
 
         const requestGrid = document.getElementById("procurement-request-grid");
         const rowTemplate = requestGrid.querySelector("[data-request-row]").cloneNode(true);
@@ -47,6 +59,7 @@
             quantity.value = "";
 
             requestGrid.appendChild(row);
+            updateRowIndices();
             item.focus();
         });
 
@@ -56,6 +69,7 @@
             if (deleteButton) {
                 deleteButton.closest("[data-request-row]").remove();
             }
+            updateRowIndices();
         });
     </script>
 }
