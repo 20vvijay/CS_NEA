@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS Users
     surname      VARCHAR(50)  NULL,
     emailAddress VARCHAR(255) NULL,
     passwordHash VARCHAR(128) NOT NULL,
-    salt         VARCHAR(64)  NOT NULL,
     isActive     BOOLEAN      NOT NULL DEFAULT TRUE,
     roleId       INT UNSIGNED NOT NULL,
     createdUtc   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

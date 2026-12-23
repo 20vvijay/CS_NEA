@@ -29,6 +29,7 @@ public static class Extensions
             .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme,
                 options => builder.Configuration.Bind("CookieSettings", options));
 
+        builder.Services.AddDbConnectionFactory();
         builder.Services.AddUserService();
         builder.Services.AddControllersWithViews();
         return builder;

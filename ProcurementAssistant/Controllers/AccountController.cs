@@ -20,6 +20,20 @@ namespace ProcurementAssistant.Controllers
             _userService = userService;
         }
 
+        private void AddClaimIfNotEmpty(List<Claim> claims, string claimType, string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+                claims.Add(new Claim(claimType, value));
+        }
+
+        private void AddClaimIfValid(List<Claim> claims, string claimType, int value)
+        {
+            if (value <= 0)
+                throw new InvalidOperationException($"Cannot add claim '{claimType}': value must be greater than 0, but was {value}");
+
+            claims.Add(new Claim(claimType, value.ToString()));
+        }
+
         // GET: AccountController
         public IActionResult Login()
         {
@@ -36,19 +50,18 @@ namespace ProcurementAssistant.Controllers
             }
 
             // Replace this mock check with verification against a user store.
-            if (_userService.IsAuthenticatedUser(model.Username, model.Password))
+            if (_userService.IsAuthenticatedUser(model))
             {
                 User user = _userService.GetByUsername(model.Username);
-                var claims = new[]
-                {
-                    new Claim(ClaimTypes.Name, user.UserName!),
-                    new Claim(ClaimTypes.Role, user.RoleId.ToString()),
-                    new Claim(ClaimTypes.Email, user.EmailAddress!),
-                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString())
+                var claimsList = new List<Claim>();
 
-                };
+                AddClaimIfValid(claimsList, ClaimTypes.NameIdentifier, user.UserId);
+                AddClaimIfNotEmpty(claimsList, ClaimTypes.Name, user.UserName);
+                AddClaimIfNotEmpty(claimsList, ClaimTypes.Email, user.EmailAddress);
+                AddClaimIfValid(claimsList, ClaimTypes.Role, user.RoleId);
+
                 var identity = new ClaimsIdentity(
-                    claims,
+                    claimsList,
                     CookieAuthenticationDefaults.AuthenticationScheme);
                 var principal = new ClaimsPrincipal(identity);
 

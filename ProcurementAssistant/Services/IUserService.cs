@@ -1,54 +1,74 @@
-﻿namespace ProcurementAssistant.Services;
+﻿using System.Data;
+using Dapper;
+using Microsoft.AspNetCore.Identity;
+using ProcurementAssistant.Models;
+
+namespace ProcurementAssistant.Services;
+
 
 public interface IUserService
 {
-    bool IsAuthenticatedUser(string username, string password);
+    bool IsAuthenticatedUser(LoginViewModel model);
     User? GetByUsername(string username);
 }
 
-public class UserService : IUserService
+public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserService
 {
-    public bool IsAuthenticatedUser(string username, string password)
-    {
-        if (username == "admin" && password == "password")
+    private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
+
+    public bool IsAuthenticatedUser(LoginViewModel model)
+    {  
+        using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
+        PasswordHasher<LoginViewModel> hasher = new PasswordHasher<LoginViewModel>();
+
+        // using means that dbconnection will be disposed of when the method exits, ensuring proper resource management.
+        UserCredentials user = dbConnection.QuerySingle<UserCredentials>("SELECT username, passwordHash FROM Users WHERE Username = @Username", new { Username = model.Username });
+
+        // Guard: core values must exist
+        if (string.IsNullOrEmpty(user.Username) || string.IsNullOrEmpty(user.PasswordHash))
         {
-            return true;
+            return false;
         }
 
-        return false;
+        return model.Username == user.Username && hasher.VerifyHashedPassword(model, user.PasswordHash, model.Password) != PasswordVerificationResult.Failed;
     }
 
     public User? GetByUsername(string username)
     {
-        if (username == "admin")
-        {
-            return new User(1)
-            {
-                UserName = "admin",
-                EmailAddress = "admin@example.com",
-                PasswordHash = "hashed_password",
-                RoleId = 1
-            };
-        }
+        using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
+        return dbConnection.QuerySingleOrDefault<User>("SELECT userId, username, emailAddress, roleId FROM Users WHERE Username = @Username", new { Username = username });
+    }
 
-        return null;
+    public string HashPassword(LoginViewModel model)
+    {
+        PasswordHasher<LoginViewModel> hasher = new PasswordHasher<LoginViewModel>();
+
+        string passwordHash = hasher.HashPassword(model, model.Password);
+
+        return passwordHash;
     }
 
 }
 
-public class User(int id)
+public class User
 {
-    public int UserId => id;
+    public int UserId { get; set; }
     public string? UserName { get; set; }
     public string? EmailAddress { get; set; }
-    public string? PasswordHash { get; set; }
     public int RoleId { get; set; }
 }
 
-public static class Extensions
+public class UserCredentials
+{
+    public string? Username { get; set; }
+    public string? PasswordHash { get; set; }
+}
+
+public static partial class Extensions
 {
     public static void AddUserService(this IServiceCollection services)
     {
         services.AddScoped<IUserService, UserService>();
     }
 }
+

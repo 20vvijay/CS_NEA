@@ -6,11 +6,18 @@
 -- roleId is looked up by name rather than hard coded, so the seed does not
 -- break if the roles were inserted in a different order.
 -- ---------------------------------------------------------------------------
-INSERT IGNORE INTO Users (username, forename, surname, passwordHash, salt, isActive, roleId)
+INSERT IGNORE INTO Users (username, forename, surname, passwordHash, isActive, roleId)
 VALUES ('Vishaka',
         'Vishaka',
         NULL,
         'u7vbHCrpmhevkU2LsjyF5zHYNdwhbA7WcXHdZoi6yuI=',
-        'l+vUCMAtWPrN8evzr170kg==',
+        TRUE,
+        (SELECT roleId FROM Roles WHERE roleName = 'Owner'));
+
+INSERT IGNORE INTO Users (username, forename, surname, passwordHash, isActive, roleId)
+VALUES ('admin',
+        'Vishaka',
+        NULL,
+        'AQAAAAIAAYagAAAAEHDhrJkzlDCX8yI+6MG01+oOw7QrWkMu5ZTcMb5B7DIY0lOUWY6XGWpO04N5OMqnlg==',
         TRUE,
         (SELECT roleId FROM Roles WHERE roleName = 'Owner'));

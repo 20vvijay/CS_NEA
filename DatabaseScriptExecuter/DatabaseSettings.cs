@@ -12,7 +12,7 @@ internal sealed class DatabaseSettings
 {
     public const string PasswordVariable = "STOCKROUTE_DB_PASSWORD";
 
-    public string Server { get; init; } = "localhost";
+    public string Server { get; init; } = " 77.37.35.4";
 
     public uint Port { get; init; } = 3306;
 
