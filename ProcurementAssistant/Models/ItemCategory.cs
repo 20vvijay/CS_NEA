@@ -6,4 +6,4 @@ namespace ProcurementAssistant.Models
     }
 }
 
-// Item Category is what general category the item belongs to, eg. Chewing Gum
+// Item Category is what general category the item belongs to, eg. Fruit

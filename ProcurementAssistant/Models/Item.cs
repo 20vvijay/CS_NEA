@@ -6,7 +6,7 @@ namespace ProcurementAssistant.Models
         public string? Name { get; set; }
         public ItemType? Type { get; set; }
         public ItemCategory? Category { get; set; }
-        public Supplier? Supplier { get; set; }
+        public IReadOnlyCollection<Supplier> Suppliers { get; set; }
         public DateOnly? BestBeforeDate { get; set; }
         public DateOnly? ExpiryDate { get; set; }
 
