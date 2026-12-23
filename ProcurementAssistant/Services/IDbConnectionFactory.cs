@@ -28,7 +28,7 @@ public static partial class Extensions
 {
     public static void AddDbConnectionFactory(this IServiceCollection services)
     {
-        services.AddScoped<IDbConnectionFactory, DbConnectionFactory>();
+        services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
     }
 }
 
