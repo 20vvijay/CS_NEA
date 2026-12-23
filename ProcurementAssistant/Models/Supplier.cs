@@ -1,9 +1,12 @@
-namespace ProcurementAssistant.Models
+﻿namespace ProcurementAssistant.Models
 {
     public class Supplier
     {
-        public string? Name { get; set; }
-        public Uri? WebUrl { get; set; }
-        public List<Site> Sites { get; set; } = [];
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public ContactInfo ContactInfo { get; set; }
+        public string WebURL { get; set; }
+        public IReadOnlyCollection<Site> Sites { get; }
+
     }
 }

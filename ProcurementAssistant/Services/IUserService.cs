@@ -50,20 +50,6 @@ public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserServic
 
 }
 
-public class User
-{
-    public int UserId { get; set; }
-    public string? UserName { get; set; }
-    public string? EmailAddress { get; set; }
-    public int RoleId { get; set; }
-}
-
-public class UserCredentials
-{
-    public string? Username { get; set; }
-    public string? PasswordHash { get; set; }
-}
-
 public static partial class Extensions
 {
     public static void AddUserService(this IServiceCollection services)
