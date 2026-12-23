@@ -20,14 +20,8 @@ CREATE TABLE IF NOT EXISTS Products
     retailPriceIncVat DECIMAL(10, 2) NULL,
 
     PRIMARY KEY (productId),
-    UNIQUE KEY ux_Products_barcode (barcode),
     KEY ix_Products_categoryId (categoryId),
-    KEY ix_Products_vatRateId (vatRateId),
     KEY ix_Products_productName (productName),
-    CONSTRAINT fk_Products_Categories
-        FOREIGN KEY (categoryId) REFERENCES Categories (categoryId),
-    CONSTRAINT fk_Products_VatRates
-        FOREIGN KEY (vatRateId) REFERENCES VatRates (vatRateId)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4
-  COLLATE = utf8mb4_unicode_ci;
+    --CONSTRAINT fk_Products_Categories
+    --    FOREIGN KEY (categoryId) REFERENCES Categories (categoryId),
+);
