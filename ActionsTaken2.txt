@@ -1,2 +1,0 @@
-Added app.UseAuthentication();
-app.UseAuthorization();
