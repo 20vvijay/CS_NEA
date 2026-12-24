@@ -1,2 +1,10 @@
-Added app.UseAuthentication();
-app.UseAuthorization();
+Added app.UseAuthentication(); before app.UseAuthorization();
+
+Added in LoginViewModel and the HttpPost action in the account controller
+	Uses polymorphism method overloading (same name for methods, but depends on parameters passed)
+
+Edited the Login View page
+Linked the model page via @model ProcurementAssistant.Models.LoginViewModel
+
+changed <form method="post"> to <form asp-controller="Account" asp-action="Login" method="post"> 
+changed the way Username is assigned. uses asp-for for model binding. 
