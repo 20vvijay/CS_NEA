@@ -59,7 +59,7 @@ public class ShoppingListService(
             offers,
             openingHours,
             timeProvider.GetLocalNow().DateTime,
-            configuration.GetValue("ShoppingList:CostPerMile", 0.45m));
+            configuration.GetSection("ShoppingList").Get<ShoppingListSettings>() ?? new ShoppingListSettings());
     }
 
     // A row of SiteOpeningHours. MySQL returns a TIME column as a TimeSpan.

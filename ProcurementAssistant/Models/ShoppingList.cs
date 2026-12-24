@@ -33,6 +33,11 @@ public record ShoppingList(int RequestId, IReadOnlyList<ShoppingStop> Stops, IRe
     public decimal TravelTotal => Stops.Sum(stop => stop.TravelCost);
 }
 
+// The times for going to one site and back. LeaveAt is the earliest time worth leaving, and LeaveBy
+// is the latest that still allows the shopping to be finished before the site closes and in time
+// for every item bought there.
+public record ShoppingTrip(DateTime LeaveAt, DateTime LeaveBy, DateTime ArriveAt, DateTime FinishAt, DateTime BackAt);
+
 // One supplier site to visit.
 public record ShoppingStop(
     string SupplierName,
@@ -40,6 +45,7 @@ public record ShoppingStop(
     decimal DistanceMiles,
     decimal TravelCost,
     SiteVisit Visit,
+    ShoppingTrip Trip,
     IReadOnlyList<ShoppingLine> Lines)
 {
     public decimal GoodsTotal => Lines.Sum(line => line.Total);

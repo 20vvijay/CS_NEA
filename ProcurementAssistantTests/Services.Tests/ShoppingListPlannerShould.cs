@@ -13,6 +13,12 @@ public class ShoppingListPlannerShould
     // A Wednesday.
     private static readonly DateTime Now = new DateTime(2026, 12, 23, 12, 0, 0);
 
+    // At 60 mph each mile takes a minute.
+    private static readonly ShoppingListSettings Settings = new ShoppingListSettings
+    {
+        CostPerMile = 0.45m, AverageSpeedMph = 60, PreparationMinutes = 15, PickingMinutesPerItem = 5
+    };
+
     [Fact]
     public void Buys_from_the_cheapest_site_when_distances_are_equal()
     {
@@ -180,7 +186,7 @@ public class ShoppingListPlannerShould
 
         // Assert
         Assert.Empty(list.Stops);
-        Assert.Equal("No supplier that sells this is open before it is needed.", Assert.Single(list.UnavailableItems).Reason);
+        Assert.Equal("No supplier that sells this can be visited before it is needed.", Assert.Single(list.UnavailableItems).Reason);
     }
 
     [Fact]
@@ -279,6 +285,118 @@ public class ShoppingListPlannerShould
     }
 
     [Fact]
+    public void Allows_for_travel_preparation_and_picking_each_item()
+    {
+        // Arrange
+        SupplierOffer[] offers = [Offer(Apples, Near, 1.00m, miles: 30), Offer(Rice, Near, 1.00m, miles: 30)];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples, quantity: 9), Request(Rice)], offers);
+
+        // Assert: 30 minutes each way, and 15 + 2 x 5 minutes in the store, which closes at 18:00.
+        Assert.Equal(
+            new ShoppingTrip(LeaveAt: Now, LeaveBy: At(17, 5), ArriveAt: At(12, 30), FinishAt: At(12, 55), BackAt: At(13, 25)),
+            Assert.Single(list.Stops).Trip);
+    }
+
+    [Fact]
+    public void Leaves_in_time_to_arrive_when_the_site_opens()
+    {
+        // Arrange
+        (int SiteId, OperationalTime Period)[] hours = [Open(Near, DayOfWeek.Thursday)];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples)], [Offer(Apples, Near, 1.00m, miles: 30)], hours);
+
+        // Assert
+        Assert.Equal(At(7, 30).AddDays(1), Assert.Single(list.Stops).Trip.LeaveAt);
+    }
+
+    [Theory]
+    [InlineData(40, 23)] // Arrives at 12:40 with exactly the 20 minutes needed
+    [InlineData(41, 30)] // Arrives a minute too late, so goes the next week
+    public void Goes_only_if_there_is_time_to_finish_before_the_site_closes(int miles, int expectedDay)
+    {
+        // Arrange
+        (int SiteId, OperationalTime Period)[] hours = [Open(Near, DayOfWeek.Wednesday, closesAt: 13)];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples, neededInDays: 7)], [Offer(Apples, Near, 1.00m, miles)], hours);
+
+        // Assert
+        Assert.Equal(expectedDay, Assert.Single(list.Stops).Trip.ArriveAt.Day);
+    }
+
+    [Fact]
+    public void Leaves_out_only_the_items_there_is_no_time_to_pick()
+    {
+        // Arrange: arrives at 12:37, which leaves 23 minutes.
+        (int SiteId, OperationalTime Period)[] hours = [Open(Near, DayOfWeek.Wednesday, closesAt: 13)];
+        SupplierOffer[] offers = [Offer(Apples, Near, 1.00m, miles: 37), Offer(Rice, Near, 1.00m, miles: 37)];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples), Request(Rice)], offers, hours);
+
+        // Assert
+        Assert.Equal(Apples, Assert.Single(Assert.Single(list.Stops).Lines).Item.Id);
+        Assert.Equal(Rice, Assert.Single(list.UnavailableItems).Item.Id);
+    }
+
+    [Fact]
+    public void Leaves_for_the_second_site_after_getting_back_from_the_first()
+    {
+        // Arrange
+        SupplierOffer[] offers = [Offer(Apples, Near, 1.00m, miles: 10), Offer(Rice, Far, 1.00m, miles: 20)];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples), Request(Rice)], offers);
+
+        // Assert: Far has less time to spare, as it takes longer to get to.
+        Assert.Equal([Far, Near], list.Stops.Select(stop => stop.Lines[0].Offer.SiteId));
+        Assert.Equal(At(13, 0), list.Stops[0].Trip.BackAt);
+        Assert.Equal(At(13, 0), list.Stops[1].Trip.LeaveAt);
+    }
+
+    [Fact]
+    public void Fits_in_another_site_while_waiting_for_one_to_open()
+    {
+        // Arrange: Far closes first, but does not open until 16:00.
+        (int SiteId, OperationalTime Period)[] hours =
+            [(Far, Period(DayOfWeek.Wednesday, 16, DayOfWeek.Wednesday, 17)), Open(Near, DayOfWeek.Wednesday)];
+        SupplierOffer[] offers = [Offer(Apples, Near, 1.00m, miles: 10), Offer(Rice, Far, 1.00m, miles: 10)];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples), Request(Rice)], offers, hours);
+
+        // Assert
+        Assert.Equal([Near, Far], list.Stops.Select(stop => stop.Lines[0].Offer.SiteId));
+    }
+
+    [Fact]
+    public void Gives_the_latest_time_to_leave_for_a_site_that_never_closes()
+    {
+        // Arrange
+        (int SiteId, OperationalTime Period)[] hours = [(Near, Period(DayOfWeek.Monday, 0, DayOfWeek.Monday, 0))];
+
+        // Act
+        ShoppingList list = Plan([Request(Apples, neededInDays: 0)], [Offer(Apples, Near, 1.00m, miles: 10)], hours);
+
+        // Assert: 30 minutes before the end of the day it is needed.
+        Assert.Equal(At(23, 30), Assert.Single(list.Stops).Trip.LeaveBy);
+    }
+
+    [Fact]
+    public void Finds_no_opening_when_the_site_is_never_open_for_long_enough()
+    {
+        // Act
+        SiteVisit? visit = ShoppingListPlanner.NextOpening(
+            [Period(DayOfWeek.Monday, 8, DayOfWeek.Monday, 9)], Now, TimeSpan.FromMinutes(61));
+
+        // Assert
+        Assert.Null(visit);
+    }
+
+    [Fact]
     public void Calculates_profit_margin_from_the_discounted_price()
     {
         // Act
@@ -296,7 +414,7 @@ public class ShoppingListPlannerShould
             (hours ?? offers.Select(offer => offer.SiteId).Distinct().Select(site => Open(site, DayOfWeek.Wednesday)).ToArray())
             .ToLookup(site => site.SiteId, site => site.Period),
             Now,
-            costPerMile: 0.45m);
+            Settings);
 
     private static RequestedItem Request(int itemId, int quantity = 1, int neededInDays = 3) =>
         new RequestedItem { Id = itemId, Quantity = quantity, NeededBy = Now.Date.AddDays(neededInDays), RetailPrice = 4.00m };
@@ -306,6 +424,8 @@ public class ShoppingListPlannerShould
         {
             ItemId = itemId, SiteId = siteId, Price = price, DistanceMiles = miles, DiscountPercent = discountPercent
         };
+
+    private static DateTime At(int hour, int minute) => Now.Date.AddHours(hour).AddMinutes(minute);
 
     private static (int SiteId, OperationalTime Period) Open(int siteId, DayOfWeek weekday, int closesAt = 18) =>
         (siteId, Period(weekday, 8, weekday, closesAt));

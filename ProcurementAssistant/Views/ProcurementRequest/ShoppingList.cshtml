@@ -23,6 +23,10 @@
         string closes = visit.Closes.ToString(visit.Closes.Date == visit.Opens.Date ? "HH:mm" : dayAndTime, uk);
         return $"Next open {visit.Opens.ToString(dayAndTime, uk)} to {closes}";
     }
+
+    // Leaves out the day when it is the same as the day of the time before it.
+    string TimeAfter(DateTime previous, DateTime time) =>
+        time.ToString(time.Date == previous.Date ? "HH:mm" : "dddd d MMMM, HH:mm", uk);
 }
 
 <h1>Shopping list for request @Model.RequestId</h1>
@@ -33,6 +37,13 @@
     <p>
         @OpeningTimes(stop.Visit).
         @stop.DistanceMiles.ToString("0.##", uk) miles away, about @Money(stop.TravelCost) to get there and back.
+    </p>
+    <p>
+        <strong>Leave at @stop.Trip.LeaveAt.ToString("dddd d MMMM, HH:mm", uk)</strong>,
+        or by @TimeAfter(stop.Trip.LeaveAt, stop.Trip.LeaveBy) at the latest.<br />
+        Arrive at @TimeAfter(stop.Trip.LeaveAt, stop.Trip.ArriveAt),
+        finish shopping at @TimeAfter(stop.Trip.ArriveAt, stop.Trip.FinishAt)
+        and get back at @TimeAfter(stop.Trip.FinishAt, stop.Trip.BackAt).
     </p>
     <div class="table-responsive">
         <table class="table">
@@ -67,6 +78,11 @@
             </tbody>
         </table>
     </div>
+}
+
+@if (Model.Stops.Count > 1)
+{
+    <p>You go back to the shop between suppliers. If you leave late for one, you may be late for the ones after it.</p>
 }
 
 @if (Model.UnavailableItems.Count > 0)
