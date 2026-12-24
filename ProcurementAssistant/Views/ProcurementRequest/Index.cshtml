@@ -19,6 +19,7 @@ else
 {
 <form asp-controller="ProcurementRequest" asp-action="Create" method="post">
 <div asp-validation-summary="All" class="text-danger"></div>
+<p id="needed-by-help">Needed by is optional. If you leave it blank, today's date is used.</p>
 <button class="btn btn-primary mb-3" id="add-row" type="button">Add Row</button>
 <button class="btn btn-primary mb-3" id="submit-requests" type="submit">Submit Requests</button>
 <div class="procurement-request-grid" id="procurement-request-grid" role="table" aria-label="Procurement request items">
@@ -26,7 +27,7 @@ else
         <div class="procurement-request-grid__heading" role="columnheader">Item (ID)</div>
         <div class="procurement-request-grid__heading" role="columnheader">Still in stock</div>
         <div class="procurement-request-grid__heading" role="columnheader">Quantity to buy</div>
-        <div class="procurement-request-grid__heading" role="columnheader">Needed by</div>
+        <div class="procurement-request-grid__heading" role="columnheader">Needed by (optional)</div>
     </div>
     @for (int i = 0; i < rows.Count; i++)
     {
@@ -52,7 +53,7 @@ else
             <input name="Items[@i].Quantity" data-field="Quantity" value="@rows[i]?.Quantity" class="form-control" type="number" min="1" max="100000" step="1" aria-label="Quantity to buy" required />
         </div>
         <div class="procurement-request-grid__last-cell" role="cell">
-            <input name="Items[@i].NeededBy" data-field="NeededBy" value="@rows[i]?.NeededBy?.ToString("yyyy-MM-dd")" class="form-control" type="date" min="@today" aria-label="Needed by" required />
+            <input name="Items[@i].NeededBy" data-field="NeededBy" value="@rows[i]?.NeededBy?.ToString("yyyy-MM-dd")" class="form-control" type="date" min="@today" aria-label="Needed by (optional)" aria-describedby="needed-by-help" />
             <button class="btn btn-outline-danger" type="button" data-delete-row>Delete</button>
         </div>
     </div>

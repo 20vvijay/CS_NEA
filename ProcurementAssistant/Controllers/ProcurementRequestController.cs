@@ -36,12 +36,18 @@ namespace ProcurementAssistant.Controllers
         public IActionResult Create(ProcurementRequestViewModel viewModel)
         {
             viewModel.AvailableItems = _itemService.GetItems();
-            AddRequestErrors(viewModel);
+            DateOnly today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
+            AddRequestErrors(viewModel, today);
 
             if (!ModelState.IsValid)
             {
                 // Show the form again with what was entered, so nothing has to be typed twice.
                 return View("Index", viewModel);
+            }
+
+            foreach (ItemViewModel item in viewModel.Items)
+            {
+                item.NeededBy ??= today;
             }
 
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -57,7 +63,7 @@ namespace ProcurementAssistant.Controllers
         }
 
         // The checks that attributes on the view model cannot make.
-        private void AddRequestErrors(ProcurementRequestViewModel viewModel)
+        private void AddRequestErrors(ProcurementRequestViewModel viewModel, DateOnly today)
         {
             if (viewModel.Items.Count == 0)
             {
@@ -74,7 +80,6 @@ namespace ProcurementAssistant.Controllers
                 ModelState.AddModelError("", "One of the items no longer exists.");
             }
 
-            DateOnly today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
             if (viewModel.Items.Any(item => item.NeededBy < today))
             {
                 ModelState.AddModelError("", "The needed by date cannot be in the past.");

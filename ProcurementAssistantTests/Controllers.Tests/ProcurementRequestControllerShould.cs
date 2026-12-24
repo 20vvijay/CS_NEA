@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using FakeItEasy;
 using Microsoft.AspNetCore.Http;
@@ -45,6 +46,34 @@ public class ProcurementRequestControllerShould
         RedirectToActionResult redirect = Assert.IsType<RedirectToActionResult>(result);
         Assert.Equal("ShoppingList", redirect.ActionName);
         Assert.Equal(42, redirect.RouteValues!["id"]);
+    }
+
+    [Fact]
+    public void Uses_todays_date_only_for_items_with_no_needed_by_date()
+    {
+        // Arrange
+        ProcurementRequestViewModel viewModel = RequestFor(Line(1, null), Line(2, Tomorrow));
+
+        // Act
+        _controller.Create(viewModel);
+
+        // Assert
+        DateOnly?[] expected = [Tomorrow.AddDays(-1), Tomorrow];
+        A.CallTo(() => _requestService.Create(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
+            items => items.Select(item => item.NeededBy).SequenceEqual(expected)))).MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public void Accepts_an_item_with_no_needed_by_date()
+    {
+        // Arrange
+        ItemViewModel item = Line(1, null);
+
+        // Act
+        bool isValid = Validator.TryValidateObject(item, new ValidationContext(item), null, validateAllProperties: true);
+
+        // Assert
+        Assert.True(isValid);
     }
 
     [Fact]
@@ -98,6 +127,6 @@ public class ProcurementRequestControllerShould
     private static ProcurementRequestViewModel RequestFor(params ItemViewModel[] items) =>
         new ProcurementRequestViewModel { Items = [.. items] };
 
-    private static ItemViewModel Line(int itemId, DateOnly neededBy) =>
+    private static ItemViewModel Line(int itemId, DateOnly? neededBy) =>
         new ItemViewModel { Id = itemId, Quantity = 1, StockRemaining = 0, NeededBy = neededBy };
 }
