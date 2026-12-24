@@ -26,7 +26,7 @@ namespace ProcurementAssistant.Models
         [Range(0, 100000, ErrorMessage = "Stock must be between 0 and 100000.")]
         public int? StockRemaining { get; set; }
 
-        [Required(ErrorMessage = "Enter the date each item is needed by.")]
+        // Optional. The controller uses today's date when it is left blank.
         public DateOnly? NeededBy { get; set; }
     }
 }
