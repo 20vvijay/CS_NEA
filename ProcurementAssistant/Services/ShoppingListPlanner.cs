@@ -21,6 +21,7 @@ public static class ShoppingListPlanner
         Dictionary<int, (DateTime Opens, DateTime Closes)> visits = [];
         foreach (int siteId in offers.Select(offer => offer.SiteId).Distinct())
         {
+            // pass the currentTime + the travel time to the site into NextOpening to see if it will be open when we get there
             if (NextOpening(openingHours.Where(hours => hours.SiteId == siteId), now) is { } visit)
             {
                 visits[siteId] = visit;
@@ -139,7 +140,7 @@ public static class ShoppingListPlanner
     private static decimal TravelCost(SupplierOffer offer, decimal costPerMile) =>
         Math.Round(offer.DistanceMiles * 2 * costPerMile, 2, MidpointRounding.AwayFromZero);
 
-    private static (DateTime Opens, DateTime Closes)? NextOpening(IEnumerable<SiteOpeningHours> siteHours, DateTime now)
+    public static (DateTime Opens, DateTime Closes)? NextOpening(IEnumerable<SiteOpeningHours> siteHours, DateTime now)
     {
         List<SiteOpeningHours> hours = siteHours.ToList();
 
