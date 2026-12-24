@@ -14,6 +14,21 @@ FROM Suppliers
 WHERE supplierName = 'Dhamecha';
 
 INSERT IGNORE INTO Sites (supplierId, siteName, distanceMiles)
+SELECT supplierId, 'Sample branch', 6
+FROM Suppliers
+WHERE supplierName = 'Bestway';
+
+INSERT IGNORE INTO Sites (supplierId, siteName, distanceMiles)
+SELECT supplierId, 'Sample branch', 11
+FROM Suppliers
+WHERE supplierName = 'Costco';
+
+INSERT IGNORE INTO Sites (supplierId, siteName, distanceMiles)
+SELECT supplierId, 'Sample branch', 7.5
+FROM Suppliers
+WHERE supplierName = 'Parfetts';
+
+INSERT IGNORE INTO Sites (supplierId, siteName, distanceMiles)
 SELECT supplierId, 'Sample weekend branch', 12
 FROM Suppliers
 WHERE supplierName = 'Booker';

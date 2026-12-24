@@ -4,4 +4,7 @@
 -- ---------------------------------------------------------------------------
 INSERT IGNORE INTO Suppliers (supplierName)
 VALUES ('Booker'),
-       ('Dhamecha');
+       ('Dhamecha'),
+       ('Bestway'),
+       ('Costco'),
+       ('Parfetts');
