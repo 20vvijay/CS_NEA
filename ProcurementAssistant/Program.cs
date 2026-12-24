@@ -32,6 +32,7 @@ public static class Extensions
         builder.Services.AddDbConnectionFactory();
         builder.Services.AddUserService();
         builder.Services.AddItemService();
+        builder.Services.AddSupplierService();
         builder.Services.AddProcurementRequestService();
         builder.Services.AddShoppingListService();
         builder.Services.AddSingleton(TimeProvider.System);

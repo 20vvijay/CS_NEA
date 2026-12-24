@@ -30,10 +30,11 @@ public static class ShoppingListPlanner
         // The offers for each item from sites that open in time for it, best price first and then nearest.
         Dictionary<int, List<SupplierOffer>> usableOffers = items.ToDictionary(
             item => item.Id,
-            item => offers
+            item => PreferUnprintedPrices(offers
                 .Where(offer => offer.ItemId == item.Id
                                 && visits.TryGetValue(offer.SiteId, out var visit)
                                 && visit.Opens.Date <= item.NeededBy.Date)
+                .ToList())
                 .OrderBy(offer => offer.DiscountedPrice)
                 .ThenBy(offer => offer.DistanceMiles)
                 .ToList());
@@ -62,6 +63,17 @@ public static class ShoppingListPlanner
 
         return new ShoppingList(requestId, stops, unavailable);
     }
+
+    /// <summary>
+    /// Where offers for an item cost the same, drops those with a retail price printed
+    /// on the label if there is one without. This comes before distance is considered.
+    /// </summary>
+    private static List<SupplierOffer> PreferUnprintedPrices(List<SupplierOffer> itemOffers) =>
+        itemOffers
+            .Where(offer => !offer.IsRetailPricePrinted
+                            || !itemOffers.Any(other => !other.IsRetailPricePrinted
+                                                        && other.DiscountedPrice == offer.DiscountedPrice))
+            .ToList();
 
     /// <summary>
     /// Starts with no sites, then keeps adding or removing whichever one site
