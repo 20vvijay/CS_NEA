@@ -23,10 +23,11 @@ public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserServic
         PasswordHasher<LoginModel> hasher = new PasswordHasher<LoginModel>();
 
         // using means that dbconnection will be disposed of when the method exits, ensuring proper resource management.
-        UserCredentials user = dbConnection.QuerySingle<UserCredentials>("SELECT username, passwordHash FROM Users WHERE Username = @Username", new { Username = model.Username });
+
+        UserCredentials? user = dbConnection.QuerySingleOrDefault<UserCredentials>("SELECT username, passwordHash FROM Users WHERE Username = @Username", new { Username = model.Username });
 
         // Guard: core values must exist
-        if (string.IsNullOrEmpty(user.Username) || string.IsNullOrEmpty(user.PasswordHash))
+        if (string.IsNullOrEmpty(user?.Username) || string.IsNullOrEmpty(user?.PasswordHash))
         {
             return false;
         }
