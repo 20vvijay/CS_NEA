@@ -1,0 +1,160 @@
+@using System.Globalization
+@model SupplierItemsViewModel
+
+@{
+    ViewData["Title"] = "Supplier Items";
+    CultureInfo uk = CultureInfo.GetCultureInfo("en-GB");
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="get" class="mb-4">
+    <label for="supplier" class="form-label">Supplier</label>
+    <div class="d-flex gap-2">
+        <select id="supplier" name="supplierId" class="form-select" required>
+            <option value="">Select a supplier</option>
+            @foreach (Supplier supplier in Model.Suppliers)
+            {
+                <option value="@supplier.Id" selected="@(supplier.Id == Model.SelectedSupplier?.Id)">@supplier.Name</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+@if (Model.SelectedSupplier is not null)
+{
+    <h2 class="h4">Items from @Model.SelectedSupplier.Name</h2>
+
+    @if (Model.SupplierItems.Count == 0)
+    {
+        <p>This supplier has no items yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table" id="supplier-items">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Discount</th>
+                        <th scope="col">Retail price on label</th>
+                        <th scope="col"><span class="visually-hidden">Edit</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (SupplierItem item in Model.SupplierItems)
+                    {
+                        <tr data-item-id="@item.Id"
+                            data-price="@item.Price.ToString(CultureInfo.InvariantCulture)"
+                            data-discount="@item.DiscountPercent.ToString("0.##", CultureInfo.InvariantCulture)"
+                            data-printed="@(item.IsRetailPricePrinted ? "true" : "false")">
+                            <td>@item.Description</td>
+                            <td>@item.Price.ToString("C", uk)</td>
+                            <td>@item.DiscountPercent.ToString("0.##", uk)%</td>
+                            <td>@(item.IsRetailPricePrinted ? "Yes" : "No")</td>
+                            <td><button type="button" class="btn btn-outline-primary btn-sm" data-edit aria-label="Edit @item.Description">Edit</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2 class="h4 mt-4">Add or update an item</h2>
+    <form id="item-form" data-url="@Url.Action("Save", "SupplierItemsApi", new { supplierId = Model.SelectedSupplier.Id })">
+        <div class="mb-3">
+            <label for="item" class="form-label">Item (ID)</label>
+            <select id="item" class="form-select" required>
+                <option value="">Select an item</option>
+                @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category?.Name ?? "Other"))
+                {
+                    <optgroup label="@category.Key">
+                        @foreach (Item item in category)
+                        {
+                            <option value="@item.Id">@item.Description</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="price" class="form-label">Price before discount (£)</label>
+            <input id="price" class="form-control" type="number" min="0.01" max="99999999.99" step="0.01" required />
+        </div>
+        <div class="mb-3">
+            <label for="discount" class="form-label">Discount (%)</label>
+            <input id="discount" class="form-control" type="number" min="0" max="100" step="0.01" value="0" required />
+        </div>
+        <div class="form-check mb-3">
+            <input id="printed" class="form-check-input" type="checkbox" />
+            <label for="printed" class="form-check-label">The retail price is printed on the label</label>
+        </div>
+        <p id="save-error" class="text-danger" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Save item</button>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        const form = document.getElementById("item-form");
+
+        // The form is missing until a supplier is chosen.
+        if (form) {
+            const item = document.getElementById("item");
+            const price = document.getElementById("price");
+            const discount = document.getElementById("discount");
+            const printed = document.getElementById("printed");
+            const error = document.getElementById("save-error");
+
+            // Shows the saved values if the supplier already has the item, so saving cannot wipe them by accident.
+            function fillForm() {
+                const row = document.querySelector(`tr[data-item-id="${item.value}"]`);
+                price.value = row ? row.dataset.price : "";
+                discount.value = row ? row.dataset.discount : "0";
+                printed.checked = row ? row.dataset.printed === "true" : false;
+            }
+
+            item.addEventListener("change", fillForm);
+
+            document.querySelectorAll("[data-edit]").forEach(button => {
+                button.addEventListener("click", function () {
+                    item.value = button.closest("tr").dataset.itemId;
+                    fillForm();
+                    price.focus();
+                });
+            });
+
+            async function save() {
+                const response = await fetch(form.dataset.url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        itemId: Number(item.value),
+                        price: price.valueAsNumber,
+                        discountPercent: discount.valueAsNumber,
+                        isRetailPricePrinted: printed.checked
+                    })
+                });
+
+                if (response.ok) {
+                    location.reload();
+                } else if (response.status === 401) {
+                    error.textContent = "You have been signed out. Log in again to save.";
+                } else if (response.status === 400 || response.status === 404) {
+                    const problem = await response.json();
+                    error.textContent = problem.errors ? Object.values(problem.errors).flat().join(" ") : problem.title;
+                } else {
+                    error.textContent = "The item could not be saved. Try again.";
+                }
+            }
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                error.textContent = "";
+                save().catch(() => error.textContent = "The server could not be reached. Try again.");
+            });
+        }
+    </script>
+}

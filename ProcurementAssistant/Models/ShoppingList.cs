@@ -19,6 +19,7 @@ public class SupplierOffer
     public decimal DistanceMiles { get; set; }
     public decimal Price { get; set; }
     public decimal DiscountPercent { get; set; }
+    public bool IsRetailPricePrinted { get; set; }
 
     public decimal DiscountedPrice => Math.Round(Price * (1 - DiscountPercent / 100), 2, MidpointRounding.AwayFromZero);
 }

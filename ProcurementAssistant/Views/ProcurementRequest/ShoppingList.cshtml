@@ -26,6 +26,7 @@
                     <th scope="col">Price</th>
                     <th scope="col">Discount</th>
                     <th scope="col">Profit margin</th>
+                    <th scope="col">Price on label</th>
                     <th scope="col">Quantity</th>
                     <th scope="col">Total</th>
                 </tr>
@@ -40,6 +41,7 @@
                         <td>@Money(line.Offer.Price)</td>
                         <td>@line.Offer.DiscountPercent.ToString("0.##", uk)%</td>
                         <td>@(line.ProfitMarginPercent is { } margin ? $"{margin.ToString("0.0", uk)}%" : "Unknown")</td>
+                        <td>@(line.Offer.IsRetailPricePrinted ? "Yes" : "No")</td>
                         <td>@line.Item.Quantity</td>
                         <td>@Money(line.Total)</td>
                     </tr>

@@ -43,6 +43,34 @@ public class ShoppingListPlannerShould
     }
 
     [Fact]
+    public void Prefers_an_unprinted_retail_price_when_prices_are_the_same()
+    {
+        // Arrange
+        SupplierOffer printed = Offer(Apples, Near, 2.00m, miles: 1);
+        printed.IsRetailPricePrinted = true;
+
+        // Act
+        ShoppingList list = Plan([Request(Apples)], [printed, Offer(Apples, Far, 2.00m, miles: 5)]);
+
+        // Assert
+        Assert.Equal(Far, Assert.Single(Assert.Single(list.Stops).Lines).Offer.SiteId);
+    }
+
+    [Fact]
+    public void Buys_with_a_printed_retail_price_when_it_is_cheaper()
+    {
+        // Arrange
+        SupplierOffer printed = Offer(Apples, Near, 1.90m, miles: 1);
+        printed.IsRetailPricePrinted = true;
+
+        // Act
+        ShoppingList list = Plan([Request(Apples)], [printed, Offer(Apples, Far, 2.00m, miles: 1)]);
+
+        // Assert
+        Assert.Equal(Near, Assert.Single(Assert.Single(list.Stops).Lines).Offer.SiteId);
+    }
+
+    [Fact]
     public void Avoids_a_cheaper_site_when_travel_costs_more_than_it_saves()
     {
         // Arrange

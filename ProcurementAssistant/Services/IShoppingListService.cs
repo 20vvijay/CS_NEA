@@ -39,7 +39,8 @@ public class ShoppingListService(
 
         List<SupplierOffer> offers = dbConnection.Query<SupplierOffer>(
             """
-            SELECT p.itemId, site.siteId, site.siteName, s.supplierName, site.distanceMiles, p.price, p.discountPercent
+            SELECT p.itemId, site.siteId, site.siteName, s.supplierName, site.distanceMiles,
+                   p.price, p.discountPercent, p.isRetailPricePrinted
             FROM ProcurementRequestItems r
                      JOIN ItemSuppliers p ON p.itemId = r.itemId
                      JOIN Suppliers s ON s.supplierId = p.supplierId
