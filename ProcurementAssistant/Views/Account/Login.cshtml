@@ -1,18 +1,25 @@
-﻿@model ProcurementAssistant.Models.LoginModel
+@model LoginModel
 
 @{
-    ViewData["Title"] = "Login Page";
+    ViewData["Title"] = "Log in";
 }
 
-<form asp-controller="Account" asp-action="Login" method="post">
-    <div>
-        <label asp-for="Username">Username: </label>
-        <input asp-for="Username" type="text" />
+<div class="card narrow-card">
+    <div class="card-body">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <partial name="_FormErrors" />
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">Username</label>
+                <input asp-for="Username" type="text" class="form-control" autocomplete="username" autocapitalize="none" aria-describedby="username-error" />
+                <span asp-validation-for="Username" id="username-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" aria-describedby="password-error" />
+                <span asp-validation-for="Password" id="password-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Log in</button>
+        </form>
     </div>
-    <div>
-        <label asp-for="Password">Password: </label>
-        <input asp-for="Password" type="password" />
-    </div>
-
-    <button type="submit">Log in</button>
-</form>
+</div>

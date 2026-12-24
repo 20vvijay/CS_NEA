@@ -1,14 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Claims;
-using System.Text.Encodings.Web;
 using FakeItEasy;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using ProcurementAssistant;
 using ProcurementAssistant.Models;
 using ProcurementAssistant.Services;
@@ -94,18 +90,5 @@ public class SupplierItemsApiControllerTests
                         .AddScheme<AuthenticationSchemeOptions, SignedInHandler>("Test", null);
                 }
             })).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-    }
-
-    // Treats every request as coming from a signed-in user, in place of the login cookie.
-    private class SignedInHandler(
-        IOptionsMonitor<AuthenticationSchemeOptions> options,
-        ILoggerFactory logger,
-        UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-    {
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-        {
-            ClaimsPrincipal user = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "7")], "Test"));
-            return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(user, "Test")));
-        }
     }
 }

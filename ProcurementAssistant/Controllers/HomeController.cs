@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using ProcurementAssistant.Models;
-using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 
 namespace ProcurementAssistant.Controllers
@@ -21,9 +19,10 @@ namespace ProcurementAssistant.Controllers
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         [AllowAnonymous]
-        public IActionResult Error()
+        public IActionResult Error(int? id)
         {
-            return View(new ErrorModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            // The id is the status code. There is none when an exception was thrown.
+            return this.ErrorPage(id ?? StatusCodes.Status500InternalServerError);
         }
     }
 }

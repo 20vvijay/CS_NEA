@@ -47,6 +47,19 @@ public class IsAuthenticatedUserShould
         Assert.False(result);
     }
 
+    [Fact]
+    public void Returns_false_when_there_is_no_such_user()
+    {
+        // Arrange
+        DatabaseReturns(CredentialsTable());
+
+        // Act
+        bool result = _userService.IsAuthenticatedUser(LoginWith(Username, Password));
+
+        // Assert
+        Assert.False(result);
+    }
+
     // MySQL compares usernames without regard to case by default, so the query can find this user.
     [Fact]
     public void Returns_false_when_username_differs_only_by_case()
@@ -113,11 +126,21 @@ public class IsAuthenticatedUserShould
     // Dapper runs the query through the connection's command, so fake the row that command reads.
     private void DatabaseReturnsUser(string? username, string? passwordHash)
     {
+        DataTable table = CredentialsTable();
+        table.Rows.Add(username, passwordHash);
+        DatabaseReturns(table);
+    }
+
+    private static DataTable CredentialsTable()
+    {
         DataTable table = new DataTable();
         table.Columns.Add("username", typeof(string));
         table.Columns.Add("passwordHash", typeof(string));
-        table.Rows.Add(username, passwordHash);
+        return table;
+    }
 
+    private void DatabaseReturns(DataTable table)
+    {
         IDbCommand command = A.Fake<IDbCommand>();
         A.CallTo(() => command.ExecuteReader(A<CommandBehavior>._)).Returns(table.CreateDataReader());
         A.CallTo(() => _connection.CreateCommand()).Returns(command);

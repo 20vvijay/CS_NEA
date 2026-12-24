@@ -7,6 +7,10 @@
 
     // Start with one blank row. After a rejected submission, show the rows that were entered.
     List<ItemViewModel?> rows = Model.Items.Count > 0 ? [.. Model.Items] : [null];
+
+    // The class that marks a field as wrong, when the server found an error in it.
+    string InvalidClass(int row, string field) =>
+        ViewData.ModelState[$"Items[{row}].{field}"]?.Errors.Count > 0 ? "input-validation-error" : "";
 }
 
 <h1>@ViewData["Title"]</h1>
@@ -18,7 +22,7 @@
 else
 {
 <form asp-controller="ProcurementRequest" asp-action="Create" method="post">
-<div asp-validation-summary="All" class="text-danger"></div>
+<partial name="_FormErrors" />
 <p id="needed-by-help">Needed by is optional. If you leave it blank, today's date is used.</p>
 <button class="btn btn-primary mb-3" id="add-row" type="button">Add Row</button>
 <button class="btn btn-primary mb-3" id="submit-requests" type="submit">Submit Requests</button>
@@ -33,7 +37,7 @@ else
     {
     <div class="procurement-request-grid__row" data-request-row role="row">
         <div role="cell">
-            <select name="Items[@i].Id" data-field="Id" class="form-select" aria-label="Item and ID" required>
+            <select name="Items[@i].Id" data-field="Id" class="form-select @InvalidClass(i, "Id")" aria-label="Item and ID" required>
                 <option value="">Select an item</option>
                 @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category?.Name ?? "Other"))
                 {
@@ -45,16 +49,20 @@ else
                     </optgroup>
                 }
             </select>
+            @Html.ValidationMessage($"Items[{i}].Id")
         </div>
         <div role="cell">
-            <input name="Items[@i].StockRemaining" data-field="StockRemaining" value="@rows[i]?.StockRemaining" class="form-control" type="number" min="0" max="100000" step="1" aria-label="Still in stock" required />
+            <input name="Items[@i].StockRemaining" data-field="StockRemaining" value="@rows[i]?.StockRemaining" class="form-control @InvalidClass(i, "StockRemaining")" type="number" min="0" max="100000" step="1" aria-label="Still in stock" required />
+            @Html.ValidationMessage($"Items[{i}].StockRemaining")
         </div>
         <div role="cell">
-            <input name="Items[@i].Quantity" data-field="Quantity" value="@rows[i]?.Quantity" class="form-control" type="number" min="1" max="100000" step="1" aria-label="Quantity to buy" required />
+            <input name="Items[@i].Quantity" data-field="Quantity" value="@rows[i]?.Quantity" class="form-control @InvalidClass(i, "Quantity")" type="number" min="1" max="100000" step="1" aria-label="Quantity to buy" required />
+            @Html.ValidationMessage($"Items[{i}].Quantity")
         </div>
         <div class="procurement-request-grid__last-cell" role="cell">
-            <input name="Items[@i].NeededBy" data-field="NeededBy" value="@rows[i]?.NeededBy?.ToString("yyyy-MM-dd")" class="form-control" type="date" min="@today" aria-label="Needed by (optional)" aria-describedby="needed-by-help" />
+            <input name="Items[@i].NeededBy" data-field="NeededBy" value="@rows[i]?.NeededBy?.ToString("yyyy-MM-dd")" class="form-control @InvalidClass(i, "NeededBy")" type="date" min="@today" aria-label="Needed by (optional)" aria-describedby="needed-by-help" />
             <button class="btn btn-outline-danger" type="button" data-delete-row>Delete</button>
+            @Html.ValidationMessage($"Items[{i}].NeededBy")
         </div>
     </div>
     }
@@ -69,6 +77,9 @@ else
         // The grid is missing when there are no items to choose from.
         if (requestGrid) {
             const rowTemplate = requestGrid.querySelector("[data-request-row]").cloneNode(true);
+            // The first row may have errors from the server, which new rows should not copy.
+            rowTemplate.querySelectorAll(".field-validation-error").forEach(message => message.remove());
+            rowTemplate.querySelectorAll(".input-validation-error").forEach(field => field.classList.remove("input-validation-error"));
             const addRowButton = document.getElementById("add-row");
 
             // Numbers the rows from 0 with no gaps, which MVC needs to read them back as a list.

@@ -36,7 +36,9 @@ public static class Extensions
         builder.Services.AddProcurementRequestService();
         builder.Services.AddShoppingListService();
         builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services.AddControllersWithViews();
+        builder.Services.AddControllersWithViews(options =>
+            // Replaces "The value '' is invalid." when a number is left blank.
+            options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(_ => "Enter a value."));
         return builder;
     }
 
@@ -51,6 +53,12 @@ public static class Extensions
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
             app.UseHsts();
         }
+
+        // Shows the error page for responses such as 404 that have no page of their own.
+        // The API is left out because its callers expect JSON, not a web page.
+        app.UseWhen(
+            context => !context.Request.Path.StartsWithSegments("/api"),
+            pages => pages.UseStatusCodePagesWithReExecute("/Home/Error/{0}"));
 
         app.UseHttpsRedirection();
         app.UseRouting();

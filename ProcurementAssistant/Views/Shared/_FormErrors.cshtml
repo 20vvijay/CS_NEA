@@ -1,0 +1,18 @@
+@* Goes at the top of a form. Errors about one field are shown next to that field instead. *@
+@if (!ViewData.ModelState.IsValid)
+{
+    var formErrors = ViewData.ModelState[""]?.Errors;
+    <div class="alert alert-danger" role="alert">
+        @if (formErrors is { Count: > 0 })
+        {
+            @foreach (var error in formErrors)
+            {
+                <div>@error.ErrorMessage</div>
+            }
+        }
+        else
+        {
+            <div>Check the highlighted fields and try again.</div>
+        }
+    </div>
+}

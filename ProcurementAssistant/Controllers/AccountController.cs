@@ -46,7 +46,8 @@ namespace ProcurementAssistant.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return RedirectToAction("Error", "Home");
+                // Show the form again with the errors next to the fields.
+                return View(model);
             }
 
             // Replace this mock check with verification against a user store.

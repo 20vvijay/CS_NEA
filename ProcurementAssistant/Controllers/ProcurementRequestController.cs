@@ -58,6 +58,11 @@ namespace ProcurementAssistant.Controllers
 
         public IActionResult ShoppingList(int id)
         {
+            if (!ModelState.IsValid)
+            {
+                return this.InvalidRequest();
+            }
+
             ShoppingList? shoppingList = _shoppingListService.GetForRequest(id);
             return shoppingList is null ? NotFound() : View(shoppingList);
         }

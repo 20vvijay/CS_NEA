@@ -19,6 +19,50 @@ html {
 
 body {
     margin-bottom: 60px;
+    background-color: #f5f7fa;
+}
+
+h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+}
+
+.card,
+.table-responsive {
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+}
+
+.table-responsive > .table {
+    margin-bottom: 0;
+}
+
+.table-responsive th {
+    background-color: #f8f9fa;
+}
+
+/* A card in the middle of the page, for the login and error pages. */
+.narrow-card {
+    max-width: 28rem;
+    margin: 3rem auto;
+}
+
+/* MVC adds these two classes to a field, and to its message, when the server rejects it. */
+.input-validation-error {
+    border-color: #dc3545;
+}
+
+.field-validation-error {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #b02a37;
+}
+
+.field-validation-error:empty {
+    display: none;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -56,11 +100,20 @@ body {
 
 .procurement-request-grid__last-cell {
     display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
     gap: 0.5rem;
 }
 
 .procurement-request-grid__last-cell .form-control {
+    flex: 1 1 0;
     min-width: 0;
+}
+
+/* Puts the message on its own line, under the date and the delete button. */
+.procurement-request-grid__last-cell .field-validation-error {
+    flex-basis: 100%;
+    margin-top: 0;
 }
 
 .procurement-request-grid__empty {

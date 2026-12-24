@@ -63,10 +63,10 @@
     }
 
     <h2 class="h4 mt-4">Add or update an item</h2>
-    <form id="item-form" data-url="@Url.Action("Save", "SupplierItemsApi", new { supplierId = Model.SelectedSupplier.Id })">
+    <form id="item-form" class="card card-body" data-url="@Url.Action("Save", "SupplierItemsApi", new { supplierId = Model.SelectedSupplier.Id })">
         <div class="mb-3">
             <label for="item" class="form-label">Item (ID)</label>
-            <select id="item" class="form-select" required>
+            <select id="item" class="form-select" aria-describedby="item-error" required>
                 <option value="">Select an item</option>
                 @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category?.Name ?? "Other"))
                 {
@@ -78,21 +78,25 @@
                     </optgroup>
                 }
             </select>
+            <span id="item-error" class="field-validation-error"></span>
         </div>
         <div class="mb-3">
             <label for="price" class="form-label">Price before discount (£)</label>
-            <input id="price" class="form-control" type="number" min="0.01" max="99999999.99" step="0.01" required />
+            <input id="price" class="form-control" type="number" min="0.01" max="99999999.99" step="0.01" aria-describedby="price-error" required />
+            <span id="price-error" class="field-validation-error"></span>
         </div>
         <div class="mb-3">
             <label for="discount" class="form-label">Discount (%)</label>
-            <input id="discount" class="form-control" type="number" min="0" max="100" step="0.01" value="0" required />
+            <input id="discount" class="form-control" type="number" min="0" max="100" step="0.01" value="0" aria-describedby="discount-error" required />
+            <span id="discount-error" class="field-validation-error"></span>
         </div>
         <div class="form-check mb-3">
             <input id="printed" class="form-check-input" type="checkbox" />
             <label for="printed" class="form-check-label">The retail price is printed on the label</label>
+            <span id="printed-error" class="field-validation-error"></span>
         </div>
-        <p id="save-error" class="text-danger" role="alert"></p>
-        <button type="submit" class="btn btn-primary">Save item</button>
+        <div id="save-error" class="alert alert-danger" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary align-self-start">Save item</button>
     </form>
 }
 
@@ -108,8 +112,42 @@
             const printed = document.getElementById("printed");
             const error = document.getElementById("save-error");
 
+            // The names the API gives to the fields in its validation errors.
+            const fields = { ItemId: item, Price: price, DiscountPercent: discount, IsRetailPricePrinted: printed };
+
+            function clearErrors() {
+                error.hidden = true;
+                Object.values(fields).forEach(field => {
+                    field.classList.remove("input-validation-error");
+                    document.getElementById(`${field.id}-error`).textContent = "";
+                });
+            }
+
+            function showError(message) {
+                error.textContent = message;
+                error.hidden = false;
+            }
+
+            // Puts each error next to its field, and any that are not about a field above the button.
+            function showProblem(problem) {
+                const otherMessages = [];
+                for (const [name, messages] of Object.entries(problem.errors ?? {})) {
+                    const field = fields[name];
+                    if (field) {
+                        field.classList.add("input-validation-error");
+                        document.getElementById(`${field.id}-error`).textContent = messages.join(" ");
+                    } else {
+                        otherMessages.push(...messages);
+                    }
+                }
+
+                const summary = problem.errors ? "Check the highlighted fields and try again." : problem.title;
+                showError(otherMessages.join(" ") || summary);
+            }
+
             // Shows the saved values if the supplier already has the item, so saving cannot wipe them by accident.
             function fillForm() {
+                clearErrors();
                 const row = document.querySelector(`tr[data-item-id="${item.value}"]`);
                 price.value = row ? row.dataset.price : "";
                 discount.value = row ? row.dataset.discount : "0";
@@ -141,19 +179,18 @@
                 if (response.ok) {
                     location.reload();
                 } else if (response.status === 401) {
-                    error.textContent = "You have been signed out. Log in again to save.";
+                    showError("You have been signed out. Log in again to save.");
                 } else if (response.status === 400 || response.status === 404) {
-                    const problem = await response.json();
-                    error.textContent = problem.errors ? Object.values(problem.errors).flat().join(" ") : problem.title;
+                    showProblem(await response.json());
                 } else {
-                    error.textContent = "The item could not be saved. Try again.";
+                    showError("The item could not be saved. Try again.");
                 }
             }
 
             form.addEventListener("submit", function (event) {
                 event.preventDefault();
-                error.textContent = "";
-                save().catch(() => error.textContent = "The server could not be reached. Try again.");
+                clearErrors();
+                save().catch(() => showError("The server could not be reached. Try again."));
             });
         }
     </script>

@@ -20,6 +20,11 @@ namespace ProcurementAssistant.Controllers
 
         public IActionResult Index(int? supplierId)
         {
+            if (!ModelState.IsValid)
+            {
+                return this.InvalidRequest();
+            }
+
             SupplierItemsViewModel viewModel = new SupplierItemsViewModel { Suppliers = _supplierService.GetSuppliers() };
 
             if (supplierId is not null)
