@@ -10,9 +10,6 @@ namespace ProcurementAssistant.Controllers
     [AutoValidateAntiforgeryToken]
     public class ProcurementRequestController : Controller
     {
-        // With no needed by date, an item can be bought on any day up to this many days from today.
-        private const int DaysToBuyWhenNoDate = 7;
-
         private readonly IItemService _itemService;
         private readonly IProcurementRequestService _procurementRequestService;
         private readonly IShoppingListService _shoppingListService;
@@ -50,7 +47,7 @@ namespace ProcurementAssistant.Controllers
 
             foreach (ItemViewModel item in viewModel.Items)
             {
-                item.NeededBy ??= today.AddDays(DaysToBuyWhenNoDate);
+                item.NeededBy ??= today.AddDays(ProcurementRequestViewModel.DefaultDaysToBuy);
             }
 
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

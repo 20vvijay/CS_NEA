@@ -6,6 +6,9 @@ namespace ProcurementAssistant.Models
 {
     public class ProcurementRequestViewModel
     {
+        // With no needed by date, an item can be bought on any day up to this many days from today.
+        public const int DefaultDaysToBuy = 7;
+
         public List<ItemViewModel> Items { get; set; } = new();
 
         // What the dropdown offers. Filled in by the controller, never by the submitted form.
@@ -26,7 +29,7 @@ namespace ProcurementAssistant.Models
         [Range(0, 100000, ErrorMessage = "Stock must be between 0 and 100000.")]
         public int? StockRemaining { get; set; }
 
-        // Optional. When it is left blank, the controller allows any day in the next week.
+        // Optional. When it is left blank, the controller uses DefaultDaysToBuy.
         public DateOnly? NeededBy { get; set; }
     }
 }
