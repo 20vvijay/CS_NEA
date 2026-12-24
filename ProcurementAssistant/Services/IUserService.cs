@@ -36,7 +36,7 @@ public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserServic
     public User? GetByUsername(string username)
     {
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
-        return dbConnection.QuerySingleOrDefault<User>("SELECT userId, username, emailAddress, roleId FROM Users WHERE Username = @Username", new { Username = username });
+        return dbConnection.QuerySingleOrDefault<User>("SELECT id, username, emailAddress, roleId FROM Users WHERE Username = @Username", new { Username = username });
     }
 
     public string HashPassword(LoginModel model)

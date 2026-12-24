@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="../DatabaseScriptExecuter/DatabaseScriptExecuter.csproj" />
-  <Project Path="../ProcurementAssistantTests/ProcurementAssistantTests.csproj" />
-  <Project Path="ProcurementAssistant.csproj" />
-</Solution>
