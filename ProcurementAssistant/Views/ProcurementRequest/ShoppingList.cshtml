@@ -65,7 +65,7 @@
                 {
                     <tr>
                         <td>@line.Item.Description</td>
-                        <td>@line.Item.StockRemaining</td>
+                        <td>@(line.Item.StockRemaining?.ToString() ?? "Not given")</td>
                         <td>@line.Item.NeededBy.ToString("d MMM yyyy", uk)</td>
                         <td>@Money(line.Offer.Price)</td>
                         <td>@line.Offer.DiscountPercent.ToString("0.##", uk)%</td>

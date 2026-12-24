@@ -41,7 +41,7 @@ public class ProcurementRequestService(IDbConnectionFactory dbConnectionFactory)
                 RequestId = requestId,
                 ItemId = item.Id,
                 item.Quantity,
-                StockRemaining = item.StockRemaining!.Value,
+                item.StockRemaining,
                 NeededBy = item.NeededBy!.Value.ToDateTime(TimeOnly.MinValue)
             }),
             transaction);

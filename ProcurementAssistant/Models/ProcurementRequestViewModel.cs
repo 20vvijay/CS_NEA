@@ -22,11 +22,11 @@ namespace ProcurementAssistant.Models
         [Range(1, 100000, ErrorMessage = "Quantity must be between 1 and 100000.")]
         public int Quantity { get; set; }
 
-        [Required(ErrorMessage = "Enter how many are still in stock.")]
+        // Optional. Null means it was not given, which is not the same as none in stock.
         [Range(0, 100000, ErrorMessage = "Stock must be between 0 and 100000.")]
         public int? StockRemaining { get; set; }
 
-        // Optional. The controller uses today's date when it is left blank.
+        // Optional. When it is left blank, the controller allows any day in the next week.
         public DateOnly? NeededBy { get; set; }
     }
 }

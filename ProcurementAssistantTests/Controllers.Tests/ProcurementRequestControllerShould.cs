@@ -49,7 +49,7 @@ public class ProcurementRequestControllerShould
     }
 
     [Fact]
-    public void Uses_todays_date_only_for_items_with_no_needed_by_date()
+    public void Allows_a_week_only_for_items_with_no_needed_by_date()
     {
         // Arrange
         ProcurementRequestViewModel viewModel = RequestFor(Line(1, null), Line(2, Tomorrow));
@@ -58,16 +58,16 @@ public class ProcurementRequestControllerShould
         _controller.Create(viewModel);
 
         // Assert
-        DateOnly?[] expected = [Tomorrow.AddDays(-1), Tomorrow];
+        DateOnly?[] expected = [Tomorrow.AddDays(6), Tomorrow];
         A.CallTo(() => _requestService.Create(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
             items => items.Select(item => item.NeededBy).SequenceEqual(expected)))).MustHaveHappenedOnceExactly();
     }
 
     [Fact]
-    public void Accepts_an_item_with_no_needed_by_date()
+    public void Accepts_an_item_with_no_stock_or_needed_by_date()
     {
         // Arrange
-        ItemViewModel item = Line(1, null);
+        ItemViewModel item = new ItemViewModel { Id = 1, Quantity = 1 };
 
         // Act
         bool isValid = Validator.TryValidateObject(item, new ValidationContext(item), null, validateAllProperties: true);

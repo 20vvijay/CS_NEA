@@ -23,13 +23,13 @@ else
 {
 <form asp-controller="ProcurementRequest" asp-action="Create" method="post">
 <partial name="_FormErrors" />
-<p id="needed-by-help">Needed by is optional. If you leave it blank, today's date is used.</p>
+<p id="needed-by-help">Still in stock and needed by are optional. If you leave needed by blank, the item can be bought on any day in the next week.</p>
 <button class="btn btn-primary mb-3" id="add-row" type="button">Add Row</button>
 <button class="btn btn-primary mb-3" id="submit-requests" type="submit">Submit Requests</button>
 <div class="procurement-request-grid" id="procurement-request-grid" role="table" aria-label="Procurement request items">
     <div class="procurement-request-grid__row" role="row">
         <div class="procurement-request-grid__heading" role="columnheader">Item (ID)</div>
-        <div class="procurement-request-grid__heading" role="columnheader">Still in stock</div>
+        <div class="procurement-request-grid__heading" role="columnheader">Still in stock (optional)</div>
         <div class="procurement-request-grid__heading" role="columnheader">Quantity to buy</div>
         <div class="procurement-request-grid__heading" role="columnheader">Needed by (optional)</div>
     </div>
@@ -52,7 +52,7 @@ else
             @Html.ValidationMessage($"Items[{i}].Id")
         </div>
         <div role="cell">
-            <input name="Items[@i].StockRemaining" data-field="StockRemaining" value="@rows[i]?.StockRemaining" class="form-control @InvalidClass(i, "StockRemaining")" type="number" min="0" max="100000" step="1" aria-label="Still in stock" required />
+            <input name="Items[@i].StockRemaining" data-field="StockRemaining" value="@rows[i]?.StockRemaining" class="form-control @InvalidClass(i, "StockRemaining")" type="number" min="0" max="100000" step="1" aria-label="Still in stock (optional)" />
             @Html.ValidationMessage($"Items[{i}].StockRemaining")
         </div>
         <div role="cell">

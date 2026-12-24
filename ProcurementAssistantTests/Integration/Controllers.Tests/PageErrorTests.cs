@@ -55,12 +55,12 @@ public class PageErrorTests
             // Act
             string html = await PostFormAsync(client, "/ProcurementRequest", new()
             {
-                ["Items[0].Id"] = "1", ["Items[0].StockRemaining"] = "0", ["Items[0].Quantity"] = "1",
-                ["Items[1].Id"] = "2", ["Items[1].StockRemaining"] = "", ["Items[1].Quantity"] = "0"
+                ["Items[0].Id"] = "1", ["Items[0].StockRemaining"] = "", ["Items[0].Quantity"] = "1",
+                ["Items[1].Id"] = "2", ["Items[1].StockRemaining"] = "-1", ["Items[1].Quantity"] = "0"
             }, "/ProcurementRequest/Create");
 
             // Assert
-            Assert.Matches("""data-valmsg-for="Items\[1\].StockRemaining"[^>]*>Enter how many are still in stock.<""", html);
+            Assert.Matches("""data-valmsg-for="Items\[1\].StockRemaining"[^>]*>Stock must be between 0 and 100000.<""", html);
             Assert.Matches("""data-valmsg-for="Items\[1\].Quantity"[^>]*>Quantity must be between 1 and 100000.<""", html);
             Assert.DoesNotMatch("""data-valmsg-for="Items\[0\][^>]*>[^<]""", html);
         }
