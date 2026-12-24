@@ -5,6 +5,24 @@
     ViewData["Title"] = "Shopping List";
     CultureInfo uk = CultureInfo.GetCultureInfo("en-GB");
     string Money(decimal amount) => amount.ToString("C", uk);
+
+    string OpeningTimes(SiteVisit visit)
+    {
+        if (visit.IsAlwaysOpen)
+        {
+            return "Open 24 hours a day";
+        }
+
+        const string dayAndTime = "dddd d MMMM, HH:mm";
+        if (visit.IsOpenNow)
+        {
+            return $"Open now until {visit.Closes.ToString(dayAndTime, uk)}";
+        }
+
+        // Only says which day it closes if that is not the day it opens.
+        string closes = visit.Closes.ToString(visit.Closes.Date == visit.Opens.Date ? "HH:mm" : dayAndTime, uk);
+        return $"Next open {visit.Opens.ToString(dayAndTime, uk)} to {closes}";
+    }
 }
 
 <h1>Shopping list for request @Model.RequestId</h1>
@@ -13,7 +31,7 @@
 {
     <h2 class="h4 mt-4">@stop.SupplierName - @stop.SiteName</h2>
     <p>
-        Next open @stop.Opens.ToString("dddd d MMMM, HH:mm", uk) to @stop.Closes.ToString("HH:mm", uk).
+        @OpeningTimes(stop.Visit).
         @stop.DistanceMiles.ToString("0.##", uk) miles away, about @Money(stop.TravelCost) to get there and back.
     </p>
     <div class="table-responsive">

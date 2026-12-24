@@ -49,8 +49,9 @@ public class ShoppingListService(
             """,
             new { RequestId = requestId }).AsList();
 
-        List<SiteOpeningHours> openingHours = dbConnection.Query<SiteOpeningHours>(
-            "SELECT siteId, weekday, opensAt, closesAt FROM SiteOpeningHours").AsList();
+        ILookup<int, OperationalTime> openingHours = dbConnection.Query<OpeningHoursRow>(
+            "SELECT siteId, opensWeekday, opensAt, closesWeekday, closesAt FROM SiteOpeningHours")
+            .ToLookup(row => row.SiteId, row => row.ToOperationalTime());
 
         return ShoppingListPlanner.Plan(
             requestId,
@@ -59,6 +60,22 @@ public class ShoppingListService(
             openingHours,
             timeProvider.GetLocalNow().DateTime,
             configuration.GetValue("ShoppingList:CostPerMile", 0.45m));
+    }
+
+    // A row of SiteOpeningHours. MySQL returns a TIME column as a TimeSpan.
+    private class OpeningHoursRow
+    {
+        public int SiteId { get; set; }
+        public DayOfWeek OpensWeekday { get; set; }
+        public TimeSpan OpensAt { get; set; }
+        public DayOfWeek ClosesWeekday { get; set; }
+        public TimeSpan ClosesAt { get; set; }
+
+        public OperationalTime ToOperationalTime() => new OperationalTime
+        {
+            Opening = new WeekdayTime(OpensWeekday, TimeOnly.FromTimeSpan(OpensAt)),
+            Closing = new WeekdayTime(ClosesWeekday, TimeOnly.FromTimeSpan(ClosesAt))
+        };
     }
 }
 

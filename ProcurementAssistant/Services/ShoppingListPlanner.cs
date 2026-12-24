@@ -13,16 +13,16 @@ public static class ShoppingListPlanner
         int requestId,
         IReadOnlyList<RequestedItem> items,
         IReadOnlyList<SupplierOffer> offers,
-        IReadOnlyList<SiteOpeningHours> openingHours,
+        ILookup<int, OperationalTime> openingHours,
         DateTime now,
         decimal costPerMile)
     {
         // The next time each site is open. A site with no opening hours is left out.
-        Dictionary<int, (DateTime Opens, DateTime Closes)> visits = [];
+        Dictionary<int, SiteVisit> visits = [];
         foreach (int siteId in offers.Select(offer => offer.SiteId).Distinct())
         {
             // pass the currentTime + the travel time to the site into NextOpening to see if it will be open when we get there
-            if (NextOpening(openingHours.Where(hours => hours.SiteId == siteId), now) is { } visit)
+            if (NextOpening(openingHours[siteId], now) is { } visit)
             {
                 visits[siteId] = visit;
             }
@@ -33,8 +33,8 @@ public static class ShoppingListPlanner
             item => item.Id,
             item => PreferUnprintedPrices(offers
                 .Where(offer => offer.ItemId == item.Id
-                                && visits.TryGetValue(offer.SiteId, out var visit)
-                                && visit.Opens.Date <= item.NeededBy.Date)
+                                && visits.TryGetValue(offer.SiteId, out SiteVisit? visit)
+                                && AvailableDate(visit, now) <= item.NeededBy.Date)
                 .ToList())
                 .OrderBy(offer => offer.DiscountedPrice)
                 .ThenBy(offer => offer.DistanceMiles)
@@ -47,11 +47,10 @@ public static class ShoppingListPlanner
             .Select(site =>
             {
                 SupplierOffer offer = site.First().Offer;
-                (DateTime opens, DateTime closes) = visits[site.Key];
                 return new ShoppingStop(offer.SupplierName, offer.SiteName, offer.DistanceMiles,
-                    TravelCost(offer, costPerMile), opens, closes, site.ToList());
+                    TravelCost(offer, costPerMile), visits[site.Key], site.ToList());
             })
-            .OrderBy(stop => stop.Opens.Date)
+            .OrderBy(stop => AvailableDate(stop.Visit, now))
             .ThenBy(stop => stop.DistanceMiles)
             .ToList();
 
@@ -140,21 +139,31 @@ public static class ShoppingListPlanner
     private static decimal TravelCost(SupplierOffer offer, decimal costPerMile) =>
         Math.Round(offer.DistanceMiles * 2 * costPerMile, 2, MidpointRounding.AwayFromZero);
 
-    public static (DateTime Opens, DateTime Closes)? NextOpening(IEnumerable<SiteOpeningHours> siteHours, DateTime now)
-    {
-        List<SiteOpeningHours> hours = siteHours.ToList();
+    // The first day the site can be visited, which is today if it is open now, even if it opened days ago.
+    private static DateTime AvailableDate(SiteVisit visit, DateTime now) =>
+        visit.IsOpenNow ? now.Date : visit.Opens.Date;
 
-        // Goes up to the same day next week, for a site that opens one day a week and has closed today.
-        for (int day = 0; day <= 7; day++)
+    // The period the site is open for now, or else the next one. Null when it has no opening hours.
+    public static SiteVisit? NextOpening(IEnumerable<OperationalTime> openingHours, DateTime now) =>
+        openingHours.Select(period => NextVisit(period, now)).MinBy(visit => visit.Opens);
+
+    private static SiteVisit NextVisit(OperationalTime period, DateTime now)
+    {
+        // Start from the opening in the week before, as a long period could still be running from then.
+        DateTime opens = now.Date.AddDays(period.Opening.Weekday - now.DayOfWeek - 7) + period.Opening.Time.ToTimeSpan();
+
+        DateTime closes = opens.Date.AddDays(period.Closing.Weekday - period.Opening.Weekday) + period.Closing.Time.ToTimeSpan();
+        if (closes <= opens)
         {
-            DateTime date = now.Date.AddDays(day);
-            SiteOpeningHours? open = hours.FirstOrDefault(h => h.Weekday == date.DayOfWeek && date + h.ClosesAt > now);
-            if (open is not null)
-            {
-                return (date + open.OpensAt, date + open.ClosesAt);
-            }
+            closes = closes.AddDays(7);
         }
 
-        return null;
+        while (closes <= now)
+        {
+            opens = opens.AddDays(7);
+            closes = closes.AddDays(7);
+        }
+
+        return new SiteVisit(opens, closes, opens <= now, period.IsAlwaysOpen);
     }
 }

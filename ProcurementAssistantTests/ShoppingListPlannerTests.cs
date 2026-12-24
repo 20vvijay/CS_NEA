@@ -12,17 +12,17 @@ namespace ProcurementAssistantTests
         public void NextOpeningTest()
         {
             // Arrange
-            SiteOpeningHours[] siteHours =
+            OperationalTime[] siteHours =
             [
                 new()
                 {
-                    SiteId = 2, Weekday = DayOfWeek.Tuesday, OpensAt = TimeSpan.FromHours(9),
-                    ClosesAt = TimeSpan.FromHours(17)
+                    Opening = new WeekdayTime(DayOfWeek.Tuesday, new TimeOnly(9, 0)),
+                    Closing = new WeekdayTime(DayOfWeek.Tuesday, new TimeOnly(17, 0))
                 },
                 new()
                 {
-                    SiteId = 2, Weekday = DayOfWeek.Wednesday, OpensAt = TimeSpan.FromHours(10),
-                    ClosesAt = TimeSpan.FromHours(18)
+                    Opening = new WeekdayTime(DayOfWeek.Wednesday, new TimeOnly(10, 0)),
+                    Closing = new WeekdayTime(DayOfWeek.Wednesday, new TimeOnly(18, 0))
                 }
             ];
             DateTime tuesday6Pm = new DateTime(2023, 10, 17, 18, 0, 0);

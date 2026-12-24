@@ -24,13 +24,8 @@ public class SupplierOffer
     public decimal DiscountedPrice => Math.Round(Price * (1 - DiscountPercent / 100), 2, MidpointRounding.AwayFromZero);
 }
 
-public class SiteOpeningHours
-{
-    public int SiteId { get; set; }
-    public DayOfWeek Weekday { get; set; }
-    public TimeSpan OpensAt { get; set; }
-    public TimeSpan ClosesAt { get; set; }
-}
+// When a site can next be visited. Opens is in the past if it is open now.
+public record SiteVisit(DateTime Opens, DateTime Closes, bool IsOpenNow, bool IsAlwaysOpen);
 
 public record ShoppingList(int RequestId, IReadOnlyList<ShoppingStop> Stops, IReadOnlyList<UnavailableItem> UnavailableItems)
 {
@@ -38,14 +33,13 @@ public record ShoppingList(int RequestId, IReadOnlyList<ShoppingStop> Stops, IRe
     public decimal TravelTotal => Stops.Sum(stop => stop.TravelCost);
 }
 
-// One supplier site to visit. Opens and Closes are on the day of the visit.
+// One supplier site to visit.
 public record ShoppingStop(
     string SupplierName,
     string SiteName,
     decimal DistanceMiles,
     decimal TravelCost,
-    DateTime Opens,
-    DateTime Closes,
+    SiteVisit Visit,
     IReadOnlyList<ShoppingLine> Lines)
 {
     public decimal GoodsTotal => Lines.Sum(line => line.Total);
