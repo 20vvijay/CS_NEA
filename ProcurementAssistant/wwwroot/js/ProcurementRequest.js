@@ -1,57 +1,48 @@
 ﻿// // Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
 // // for details on configuring this project to bundle and minify static web assets.
 
-// // Write your JavaScript code.
+   const procurementGrid = document.getElementById('procurement-request-grid');
+   const rowTemplate = procurementGrid.querySelector('[data-request-row]').cloneNode(true);
 
-// const requestGrid = document.getElementById("procurement-request-grid");
-// const rowTemplate = requestGrid.querySelector("[data-request-row]").cloneNode(true);
+   try {
+            addOnceEventListener();
+        }
+        catch (error) {
+            console.log(`Add event listener setup error: ${error}`);
+        }
+   
+   function addRowClickHandler() {
+        const newRow = rowTemplate.cloneNode(true);
+        procurementGrid.appendChild(newRow);
+        addPerItemEventListener(newRow);
+        reIndexing();
+    }
 
-// function validateRowInput(row) {
-//     const item = row.querySelector("select");
-//     const quantity = row.querySelector("input");
 
-//     if (!item.reportValidity() || !quantity.reportValidity()) {
-//         return;
-//     }
+    function deleteRowClickHandler(event){
+        event.target.closest('[data-request-row]').remove();
+        reIndexing();
+    }
 
-//     item.disabled = true;
-//     quantity.readOnly = true;
-//     row.querySelector("[data-commit-row]").disabled = true;
-// }
+    function procumentRequestPageLoad() {
+        
+    }
 
-// document.getElementById("add-row").addEventListener("click", function () {
-//     const row = rowTemplate.cloneNode(true);
-//     const item = row.querySelector("select");
-//     const quantity = row.querySelector("input");
-//     const enterButton = row.querySelector("[data-commit-row]");
+    function addPerItemEventListener(newRow){
+        newRow.querySelector('[data-delete-row]').addEventListener('click', deleteRowClickHandler);
+    }
 
-//     item.disabled = false;
-//     item.value = "";
-//     quantity.readOnly = false;
-//     quantity.value = "";
-//     enterButton.disabled = false;
-//     row.querySelector("[data-delete-row]").disabled = false;
+    function addOnceEventListener(){
+        document.getElementById('add-row').addEventListener('click', addRowClickHandler);
+        addPerItemEventListener(procurementGrid.querySelector('[data-request-row]'));
+    }
 
-//     requestGrid.appendChild(row);
-//     item.focus();
-// });
-
-// requestGrid.addEventListener("click", function (event) {
-//     const deleteButton = event.target.closest("[data-delete-row]");
-//     if (deleteButton) {
-//         deleteButton.closest("[data-request-row]").remove();
-//         return;
-//     }
-
-//     const button = event.target.closest("[data-commit-row]");
-//     if (button) {
-//         commitRow(button.closest("[data-request-row]"));
-//     }
-// });
-
-// requestGrid.addEventListener("keydown", function (event) {
-//     if (event.key === "Enter" && event.target.matches("input")) {
-//         event.preventDefault();
-//         commitRow(event.target.closest("[data-request-row]"));
-//     }
-// });
+    function reIndexing(){
+        const rows = procurementGrid.querySelectorAll('[data-request-row]');
+        rows.forEach(function(row, index){
+            row.querySelectorAll('[data-field]').forEach(function(dataField){
+                const part = dataField.name.substring(dataField.name.indexOf(']'));
+                dataField.name = `Index[${index.toString()}${part}`;
+            })
+        });
+    }
