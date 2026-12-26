@@ -61,7 +61,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (ShoppingLine line in stop.Lines)
+                @foreach (ShoppingLinePerSupplier line in stop.Lines)
                 {
                     <tr>
                         <td>@line.Item.Description</td>

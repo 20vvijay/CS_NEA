@@ -3,9 +3,9 @@ using ProcurementAssistant.Models;
 namespace ProcurementAssistant.Services;
 
 /// <summary>
-/// Decides which supplier sites to visit and what to buy at each one, aiming for
-/// the lowest total of goods (after discount) plus travel. The cheapest price for
-/// an item also gives its best profit margin, so margin needs no rule of its own.
+///     Decides which supplier sites to visit and what to buy at each one, aiming for
+///     the lowest total of goods (after discount) plus travel. The cheapest price for
+///     an item also gives its best profit margin, so margin needs no rule of its own.
 /// </summary>
 public static class ShoppingListPlanner
 {
@@ -18,24 +18,15 @@ public static class ShoppingListPlanner
         ShoppingListSettings settings)
     {
         // The offers for each item from sites that can be visited in time for it, best price first and then nearest.
-        Dictionary<int, List<SupplierOffer>> usableOffers = items.ToDictionary(
+        var usableOffers = items.ToDictionary(
             item => item.Id,
-            item => PreferUnprintedPrices(offers
-                .Where(offer => offer.ItemId == item.Id
-                                && PlanStop([new ShoppingLine(item, offer)], openingHours, now, now, settings) is { } stop
-                                && IsInTime(stop, item))
-                .ToList())
-                .OrderBy(offer => offer.DiscountedPrice)
-                .ThenBy(offer => offer.DistanceMiles)
-                .ToList());
+            item => GetUsableOffersValue(item, offers, openingHours, now, settings));
 
-        List<ShoppingStop> StopsFor(HashSet<int> sites) =>
-            PlanStops(sites, items, usableOffers, openingHours, now, settings);
+        var stops = ShoppingStops(items, openingHours, now, settings, usableOffers);
 
-        List<ShoppingStop> stops = StopsFor(ChooseSites(items.Count, usableOffers, StopsFor));
+        var boughtItems = stops.SelectMany(stop => stop.Lines).Select(line => line.Item.Id).ToHashSet();
 
-        HashSet<int> boughtItems = stops.SelectMany(stop => stop.Lines).Select(line => line.Item.Id).ToHashSet();
-        List<UnavailableItem> unavailable = items
+        var unavailable = items
             .Where(item => !boughtItems.Contains(item.Id))
             .Select(item => new UnavailableItem(item, offers.Any(offer => offer.ItemId == item.Id)
                 ? "No supplier that sells this can be visited before it is needed."
@@ -45,50 +36,89 @@ public static class ShoppingListPlanner
         return new ShoppingList(requestId, stops, unavailable);
     }
 
+    private static List<ShoppingStop> ShoppingStops(IReadOnlyList<RequestedItem> items, ILookup<int, OperationalTime> openingHours, DateTime now,
+        ShoppingListSettings settings, Dictionary<int, List<SupplierOffer>> usableOffers)
+    {
+        List<ShoppingStop> StopsFor(HashSet<int> sites) => PlanStops(sites, items, usableOffers, openingHours, now, settings);
+
+        var stops = StopsFor(ChooseSites(items.Count, usableOffers, StopsFor));
+
+        return stops;
+    }
+
+    private static List<SupplierOffer> GetUsableOffersValue(RequestedItem item, IReadOnlyList<SupplierOffer> offers,
+        ILookup<int, OperationalTime> openingHours,
+        DateTime now,
+        ShoppingListSettings settings)
+    {
+        var itemOffers = offers
+            .Where(offer => IsValidOffer(item, openingHours, now, settings, offer))
+            .ToList();
+
+        var supplierOffers = PreferUnprintedPrices(itemOffers)
+            .OrderBy(offer => offer.DiscountedPrice)
+            .ThenBy(offer => offer.DistanceMiles)
+            .ToList();
+
+        return supplierOffers;
+    }
+
+    private static bool IsValidOffer(RequestedItem item, ILookup<int, OperationalTime> openingHours, DateTime now,
+        ShoppingListSettings settings,
+        SupplierOffer offer)
+    {
+        if (offer.ItemId != item.Id) return false;
+
+        var planStop = PlanStop([new ShoppingLinePerSupplier(item, offer)], openingHours, now, now, settings);
+        if (planStop == null) return false;
+
+        return IsInTime(planStop, item);
+    }
+
     /// <summary>
-    /// Where offers for an item cost the same, drops those with a retail price printed
-    /// on the label if there is one without. This comes before distance is considered.
+    ///     Where offers for an item cost the same, drops those with a retail price printed
+    ///     on the label if there is one without. This comes before distance is considered.
     /// </summary>
-    private static List<SupplierOffer> PreferUnprintedPrices(List<SupplierOffer> itemOffers) =>
-        itemOffers
+    private static List<SupplierOffer> PreferUnprintedPrices(List<SupplierOffer> itemOffers)
+    {
+        return itemOffers
             .Where(offer => !offer.IsRetailPricePrinted
                             || !itemOffers.Any(other => !other.IsRetailPricePrinted
                                                         && other.DiscountedPrice == offer.DiscountedPrice))
             .ToList();
+    }
 
     /// <summary>
-    /// Starts with no sites, then keeps adding or removing whichever one site
-    /// improves the plan most, until nothing does. Trying every combination would
-    /// guarantee the best answer, but the number of them doubles with each site.
+    ///     Starts with no sites, then keeps adding or removing whichever one site
+    ///     improves the plan most, until nothing does. Trying every combination would
+    ///     guarantee the best answer, but the number of them doubles with each site.
     /// </summary>
     private static HashSet<int> ChooseSites(
         int itemCount,
         Dictionary<int, List<SupplierOffer>> usableOffers,
         Func<HashSet<int>, List<ShoppingStop>> stopsFor)
     {
-        List<int> allSites = usableOffers.Values.SelectMany(offers => offers)
+        var allSites = usableOffers.Values.SelectMany(offers => offers)
             .Select(offer => offer.SiteId).Distinct().Order().ToList();
 
         // Compared in order, so finding every item always matters more than saving money.
         (int MissingItems, decimal Cost) Score(HashSet<int> sites)
         {
-            List<ShoppingStop> stops = stopsFor(sites);
-            return (itemCount - stops.Sum(stop => stop.Lines.Count), stops.Sum(stop => stop.GoodsTotal + stop.TravelCost));
+            var stops = stopsFor(sites);
+            return (itemCount - stops.Sum(stop => stop.Lines.Count),
+                stops.Sum(stop => stop.GoodsTotal + stop.TravelCost));
         }
 
         HashSet<int> chosen = [];
         while (allSites.Count > 0)
         {
-            HashSet<int> best = allSites
+            var best = allSites
                 .Select(site => chosen.Contains(site)
                     ? chosen.Where(other => other != site).ToHashSet()
-                    : chosen.Append(site).ToHashSet())
+                    : [.. chosen, site])
                 .MinBy(Score)!;
 
-            if (Score(best).CompareTo(Score(chosen)) >= 0)
-            {
-                break;
-            }
+            if (Score(best).CompareTo(Score(chosen)) >= 0) break;
 
             chosen = best;
         }
@@ -97,9 +127,9 @@ public static class ShoppingListPlanner
     }
 
     /// <summary>
-    /// Shares the items between the given sites and puts the trips in order. Picking more items
-    /// takes longer, so a site may have time for some of its items but not all. Any that do not
-    /// fit are moved to the next best of the sites, or left out if there is none.
+    ///     Shares the items between the given sites and puts the trips in order. Picking more items
+    ///     takes longer, so a site may have time for some of its items but not all. Any that do not
+    ///     fit are moved to the next best of the sites, or left out if there is none.
     /// </summary>
     private static List<ShoppingStop> PlanStops(
         HashSet<int> sites,
@@ -109,47 +139,44 @@ public static class ShoppingListPlanner
         DateTime now,
         ShoppingListSettings settings)
     {
-        Dictionary<int, List<SupplierOffer>> offersLeft = usableOffers.ToDictionary(
+        var offersLeft = usableOffers.ToDictionary(
             item => item.Key,
             item => item.Value.Where(offer => sites.Contains(offer.SiteId)).ToList());
 
         while (true)
         {
             // Buys each item from the best offer it has left.
-            List<ShoppingLine> lines = items
+            var lines = items
                 .Where(item => offersLeft[item.Id].Count > 0)
-                .Select(item => new ShoppingLine(item, offersLeft[item.Id][0]))
+                .Select(item => new ShoppingLinePerSupplier(item, offersLeft[item.Id][0]))
                 .ToList();
 
-            List<ShoppingStop> stops = OrderStops(lines, openingHours, now, settings, out ShoppingLine? doesNotFit);
-            if (doesNotFit is null)
-            {
-                return stops;
-            }
+            var stops = OrderStops(lines, openingHours, now, settings, out var doesNotFit);
+            if (doesNotFit is null) return stops;
 
             offersLeft[doesNotFit.Item.Id].Remove(doesNotFit.Offer);
         }
     }
 
     /// <summary>
-    /// Puts the trips in order, each one leaving after getting back from the one before. When
-    /// there is a line that cannot be bought in time, stops there and returns it in doesNotFit.
+    ///     Puts the trips in order, each one leaving after getting back from the one before. When
+    ///     there is a line that cannot be bought in time, stops there and returns it in doesNotFit.
     /// </summary>
     private static List<ShoppingStop> OrderStops(
-        List<ShoppingLine> lines,
+        List<ShoppingLinePerSupplier> lines,
         ILookup<int, OperationalTime> openingHours,
         DateTime now,
         ShoppingListSettings settings,
-        out ShoppingLine? doesNotFit)
+        out ShoppingLinePerSupplier? doesNotFit)
     {
         List<ShoppingStop> stops = [];
-        List<List<ShoppingLine>> sitesLeft = lines.GroupBy(line => line.Offer.SiteId).Select(site => site.ToList()).ToList();
-        DateTime free = now;
+        var sitesLeft = lines.GroupBy(line => line.Offer.SiteId).Select(site => site.ToList()).ToList();
+        var free = now;
 
         while (sitesLeft.Count > 0)
         {
-            List<(List<ShoppingLine> Site, ShoppingStop Stop)> options = [];
-            foreach (List<ShoppingLine> site in sitesLeft)
+            List<(List<ShoppingLinePerSupplier> Site, ShoppingStop Stop)> options = [];
+            foreach (var site in sitesLeft)
             {
                 if (PlanStop(site, openingHours, free, now, settings) is not { } stop)
                 {
@@ -161,7 +188,7 @@ public static class ShoppingListPlanner
             }
 
             // Goes to the site with the least time to spare, unless another trip fits in before leaving for it.
-            DateTime soonestBack = options.Min(option => option.Stop.Trip.BackAt);
+            var soonestBack = options.Min(option => option.Stop.Trip.BackAt);
             var next = options
                 .Where(option => option.Stop.Trip.LeaveAt <= soonestBack)
                 .OrderBy(option => option.Stop.Trip.LeaveBy)
@@ -169,10 +196,7 @@ public static class ShoppingListPlanner
                 .First();
 
             doesNotFit = next.Site.LastOrDefault(line => !IsInTime(next.Stop, line.Item));
-            if (doesNotFit is not null)
-            {
-                return stops;
-            }
+            if (doesNotFit is not null) return stops;
 
             stops.Add(next.Stop);
             sitesLeft.Remove(next.Site);
@@ -186,85 +210,84 @@ public static class ShoppingListPlanner
     // Plans one trip to buy the lines, all from the same site, leaving no earlier than free.
     // Null when the site is never open for long enough.
     private static ShoppingStop? PlanStop(
-        List<ShoppingLine> lines,
+        List<ShoppingLinePerSupplier> lines,
         ILookup<int, OperationalTime> openingHours,
         DateTime free,
         DateTime now,
         ShoppingListSettings settings)
     {
-        SupplierOffer offer = lines[0].Offer;
-        TimeSpan travelTime = settings.TravelTime(offer.DistanceMiles);
-        TimeSpan shoppingTime = settings.ShoppingTime(lines.Count);
+        var offer = lines[0].Offer;
+        var travelTime = settings.TravelTime(offer.DistanceMiles);
+        var shoppingTime = settings.ShoppingTime(lines.Count);
 
         // The site has to be open on arrival, and stay open until the shopping is finished.
-        if (NextOpening(openingHours[offer.SiteId], free + travelTime, shoppingTime) is not { } visit)
-        {
-            return null;
-        }
+        if (NextOpening(openingHours[offer.SiteId], free + travelTime, shoppingTime) is not { } visit) return null;
 
-        DateTime arriveAt = Later(visit.Opens, free + travelTime);
-        DateTime finishAt = arriveAt + shoppingTime;
+        var arriveAt = Later(visit.Opens, free + travelTime);
+        var finishAt = arriveAt + shoppingTime;
 
-        DateTime finishBy = lines.Min(line => EndOfDayNeeded(line.Item));
-        if (!visit.IsAlwaysOpen && visit.Closes < finishBy)
-        {
-            finishBy = visit.Closes;
-        }
+        var finishBy = lines.Min(line => EndOfDayNeeded(line.Item));
+        if (!visit.IsAlwaysOpen && visit.Closes < finishBy) finishBy = visit.Closes;
 
-        ShoppingTrip trip = new ShoppingTrip(
-            LeaveAt: arriveAt - travelTime,
-            LeaveBy: finishBy - shoppingTime - travelTime,
-            ArriveAt: arriveAt,
-            FinishAt: finishAt,
-            BackAt: finishAt + travelTime);
+        var trip = new ShoppingTrip(
+            arriveAt - travelTime,
+            finishBy - shoppingTime - travelTime,
+            arriveAt,
+            finishAt,
+            finishAt + travelTime);
 
         // It was open on arrival, but the page needs to know whether it is open now.
         return new ShoppingStop(offer.SupplierName, offer.SiteName, offer.DistanceMiles,
             TravelCost(offer, settings.CostPerMile), visit with { IsOpenNow = visit.Opens <= now }, trip, lines);
     }
 
-    private static bool IsInTime(ShoppingStop stop, RequestedItem item) => stop.Trip.FinishAt <= EndOfDayNeeded(item);
+    private static bool IsInTime(ShoppingStop stop, RequestedItem item)
+    {
+        return EndOfDayNeeded(item) >= stop.Trip.FinishAt;
+    }
 
-    private static DateTime EndOfDayNeeded(RequestedItem item) => item.NeededBy.Date.AddDays(1);
+    private static DateTime EndOfDayNeeded(RequestedItem item)
+    {
+        return item.NeededBy.Date.AddDays(1);
+    }
 
-    private static DateTime Later(DateTime first, DateTime second) => first > second ? first : second;
+    private static DateTime Later(DateTime first, DateTime second)
+    {
+        return first > second ? first : second;
+    }
 
     // There and back.
-    private static decimal TravelCost(SupplierOffer offer, decimal costPerMile) =>
-        Math.Round(offer.DistanceMiles * 2 * costPerMile, 2, MidpointRounding.AwayFromZero);
+    private static decimal TravelCost(SupplierOffer offer, decimal costPerMile)
+    {
+        return Math.Round(offer.DistanceMiles * 2 * costPerMile, 2, MidpointRounding.AwayFromZero);
+    }
 
     /// <summary>
-    /// The period the site is open for at the given time, or else the next one. Skips any that
-    /// would end before the time needed there is up. Null when there is no such period.
+    ///     The period the site is open for at the given time, or else the next one. Skips any that
+    ///     would end before the time needed there is up. Null when there is no such period.
     /// </summary>
     public static SiteVisit? NextOpening(
-        IEnumerable<OperationalTime> openingHours, DateTime from, TimeSpan timeNeeded = default) =>
-        openingHours
+        IEnumerable<OperationalTime> openingHours, DateTime from, TimeSpan timeNeeded = default)
+    {
+        return openingHours
             .Select(period => NextVisit(period, from, timeNeeded))
             .OfType<SiteVisit>()
             .MinBy(visit => visit.Opens);
+    }
 
     private static SiteVisit? NextVisit(OperationalTime period, DateTime from, TimeSpan timeNeeded)
     {
         // Start from the opening in the week before, as a long period could still be running from then.
-        DateTime opens = from.Date.AddDays(period.Opening.Weekday - from.DayOfWeek - 7) + period.Opening.Time.ToTimeSpan();
+        var opens = from.Date.AddDays(period.Opening.Weekday - from.DayOfWeek - 7) + period.Opening.Time.ToTimeSpan();
 
-        DateTime closes = opens.Date.AddDays(period.Closing.Weekday - period.Opening.Weekday) + period.Closing.Time.ToTimeSpan();
-        if (closes <= opens)
-        {
-            closes = closes.AddDays(7);
-        }
+        var closes = opens.Date.AddDays(period.Closing.Weekday - period.Opening.Weekday) +
+                     period.Closing.Time.ToTimeSpan();
+        if (closes <= opens) closes = closes.AddDays(7);
 
         // A site that is always open does not really close, so there is always enough time.
-        if (period.IsAlwaysOpen)
-        {
-            timeNeeded = TimeSpan.Zero;
-        }
+        if (period.IsAlwaysOpen) timeNeeded = TimeSpan.Zero;
 
-        if (closes - opens < timeNeeded)
-        {
-            return null;
-        }
+        if (closes - opens < timeNeeded) return null;
 
         while (closes <= from || Later(opens, from) + timeNeeded > closes)
         {

@@ -46,12 +46,12 @@ public record ShoppingStop(
     decimal TravelCost,
     SiteVisit Visit,
     ShoppingTrip Trip,
-    IReadOnlyList<ShoppingLine> Lines)
+    IReadOnlyList<ShoppingLinePerSupplier> Lines)
 {
     public decimal GoodsTotal => Lines.Sum(line => line.Total);
 }
 
-public record ShoppingLine(RequestedItem Item, SupplierOffer Offer)
+public record ShoppingLinePerSupplier(RequestedItem Item, SupplierOffer Offer)
 {
     public decimal Total => Offer.DiscountedPrice * Item.Quantity;
 

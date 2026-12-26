@@ -43,9 +43,9 @@ public class ShoppingListPlannerShould
         ShoppingList list = Plan([Request(Apples)], offers);
 
         // Assert
-        ShoppingLine line = Assert.Single(Assert.Single(list.Stops).Lines);
-        Assert.Equal(Far, line.Offer.SiteId);
-        Assert.Equal(1.10m, line.Total);
+        ShoppingLinePerSupplier linePerSupplier = Assert.Single(Assert.Single(list.Stops).Lines);
+        Assert.Equal(Far, linePerSupplier.Offer.SiteId);
+        Assert.Equal(1.10m, linePerSupplier.Total);
     }
 
     [Fact]
