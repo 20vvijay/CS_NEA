@@ -36,14 +36,73 @@ public static class ShoppingListPlanner
         return new ShoppingList(requestId, stops, unavailable);
     }
 
-    private static List<ShoppingStop> ShoppingStops(IReadOnlyList<RequestedItem> items, ILookup<int, OperationalTime> openingHours, DateTime now,
-        ShoppingListSettings settings, Dictionary<int, List<SupplierOffer>> usableOffers)
+    /// <summary>
+    ///     Starts with no sites, then keeps adding or removing whichever one site
+    ///     improves the plan most, until nothing does. Trying every combination would
+    ///     guarantee the best answer, but the number of them doubles with each site.
+    /// </summary>
+    private static List<ShoppingStop> ShoppingStops(
+        IReadOnlyList<RequestedItem> items,
+        ILookup<int, OperationalTime> openingHours,
+        DateTime now,
+        ShoppingListSettings settings,
+        Dictionary<int, List<SupplierOffer>> usableOffers)
     {
-        List<ShoppingStop> StopsFor(HashSet<int> sites) => PlanStops(sites, items, usableOffers, openingHours, now, settings);
+        List<int> allSites = usableOffers.Values
+            .SelectMany(offers => offers)
+            .Select(offer => offer.SiteId)
+            .Distinct()
+            .OrderBy(siteId => siteId)
+            .ToList();
 
-        var stops = StopsFor(ChooseSites(items.Count, usableOffers, StopsFor));
+        HashSet<int> chosenSites = new HashSet<int>();
+        List<ShoppingStop> chosenStops = new List<ShoppingStop>();
 
-        return stops;
+        while (true)
+        {
+            HashSet<int> bestSites = chosenSites;
+            List<ShoppingStop> bestStops = chosenStops;
+
+            foreach (int siteId in allSites)
+            {
+                // The chosen sites with this one added, or taken away if it is already chosen.
+                HashSet<int> sites = new HashSet<int>(chosenSites);
+                if (!sites.Remove(siteId))
+                {
+                    sites.Add(siteId);
+                }
+
+                List<ShoppingStop> stops = PlanStops(sites, items, usableOffers, openingHours, now, settings);
+                if (IsBetterPlan(stops, bestStops))
+                {
+                    bestSites = sites;
+                    bestStops = stops;
+                }
+            }
+
+            // Nothing was better than what was already chosen.
+            if (bestSites == chosenSites)
+            {
+                return chosenStops;
+            }
+
+            chosenSites = bestSites;
+            chosenStops = bestStops;
+        }
+    }
+
+    // Finding more of the items always matters more than saving money.
+    private static bool IsBetterPlan(List<ShoppingStop> stops, List<ShoppingStop> otherStops)
+    {
+        int itemCount = stops.Sum(stop => stop.Lines.Count);
+        int otherItemCount = otherStops.Sum(stop => stop.Lines.Count);
+        if (itemCount != otherItemCount)
+        {
+            return itemCount > otherItemCount;
+        }
+
+        return stops.Sum(stop => stop.GoodsTotal + stop.TravelCost)
+               < otherStops.Sum(stop => stop.GoodsTotal + stop.TravelCost);
     }
 
     private static List<SupplierOffer> GetUsableOffersValue(RequestedItem item, IReadOnlyList<SupplierOffer> offers,
@@ -86,44 +145,6 @@ public static class ShoppingListPlanner
                             || !itemOffers.Any(other => !other.IsRetailPricePrinted
                                                         && other.DiscountedPrice == offer.DiscountedPrice))
             .ToList();
-    }
-
-    /// <summary>
-    ///     Starts with no sites, then keeps adding or removing whichever one site
-    ///     improves the plan most, until nothing does. Trying every combination would
-    ///     guarantee the best answer, but the number of them doubles with each site.
-    /// </summary>
-    private static HashSet<int> ChooseSites(
-        int itemCount,
-        Dictionary<int, List<SupplierOffer>> usableOffers,
-        Func<HashSet<int>, List<ShoppingStop>> stopsFor)
-    {
-        var allSites = usableOffers.Values.SelectMany(offers => offers)
-            .Select(offer => offer.SiteId).Distinct().Order().ToList();
-
-        // Compared in order, so finding every item always matters more than saving money.
-        (int MissingItems, decimal Cost) Score(HashSet<int> sites)
-        {
-            var stops = stopsFor(sites);
-            return (itemCount - stops.Sum(stop => stop.Lines.Count),
-                stops.Sum(stop => stop.GoodsTotal + stop.TravelCost));
-        }
-
-        HashSet<int> chosen = [];
-        while (allSites.Count > 0)
-        {
-            var best = allSites
-                .Select(site => chosen.Contains(site)
-                    ? chosen.Where(other => other != site).ToHashSet()
-                    : [.. chosen, site])
-                .MinBy(Score)!;
-
-            if (Score(best).CompareTo(Score(chosen)) >= 0) break;
-
-            chosen = best;
-        }
-
-        return chosen;
     }
 
     /// <summary>
