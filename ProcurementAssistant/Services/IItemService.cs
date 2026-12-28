@@ -17,6 +17,7 @@ public class ItemService(IDbConnectionFactory dbConnectionFactory) : IItemServic
     {
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
         // The last Name column is the category's, so splitOn starts the ItemCategory there.
+
         return dbConnection.Query<Item, ItemCategory, Item>(
             """
             SELECT itemId AS Id, itemName AS Name, brand, valueOfMeasure, unitOfMeasure, itemCategory AS Name
