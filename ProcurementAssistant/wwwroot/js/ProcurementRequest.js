@@ -5,7 +5,15 @@ const procurementGrid = document.getElementById('procurement-request-grid');
 const rowTemplate = procurementGrid.querySelector('[data-request-row]').cloneNode(true);
 
 try {
-    addOnceEventListener();
+
+    // The first row may have errors from the server, which new rows should not copy.
+    
+    document.getElementById('add-row').addEventListener('click', addRowClickHandler);
+    const rows = procurementGrid.querySelectorAll('[data-request-row]');
+    rows.forEach(function (row, index) {
+        addPerItemEventListener(row);
+    });
+
 }
 catch (error) {
     console.log(`Add event listener setup error: ${error}`);
@@ -24,18 +32,10 @@ function deleteRowClickHandler(event) {
     reIndexing();
 }
 
-function procumentRequestPageLoad() {
-
-}
-
 function addPerItemEventListener(newRow) {
     newRow.querySelector('[data-delete-row]').addEventListener('click', deleteRowClickHandler);
 }
 
-function addOnceEventListener() {
-    document.getElementById('add-row').addEventListener('click', addRowClickHandler);
-    addPerItemEventListener(procurementGrid.querySelector('[data-request-row]'));
-}
 
 function reIndexing() {
     const rows = procurementGrid.querySelectorAll('[data-request-row]');
