@@ -51,7 +51,7 @@ namespace ProcurementAssistant.Controllers
             }
 
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            int requestId = _procurementRequestService.Create(userId, viewModel.Items);
+            int requestId = _procurementRequestService.SaveProcurementRequests(userId, viewModel.Items);
 
             return RedirectToAction(nameof(ShoppingList), new { id = requestId });
         }

@@ -61,10 +61,12 @@ namespace ProcurementAssistant.Controllers
                 AddClaimIfNotEmpty(claimsList, ClaimTypes.Email, user.EmailAddress);
                 AddClaimIfValid(claimsList, ClaimTypes.Role, user.RoleId);
 
-                var identity = new ClaimsIdentity(
+                ClaimsIdentity identity = new ClaimsIdentity(
                     claimsList,
                     CookieAuthenticationDefaults.AuthenticationScheme);
-                var principal = new ClaimsPrincipal(identity);
+
+                
+                ClaimsPrincipal principal = new ClaimsPrincipal(identity);
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,

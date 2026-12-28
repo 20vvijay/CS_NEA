@@ -6,47 +6,53 @@ namespace ProcurementAssistant.Services;
 
 public interface IProcurementRequestService
 {
-    int Create(int userId, IReadOnlyList<ItemViewModel> items);
+    int SaveProcurementRequests(int userId, IReadOnlyList<ItemViewModel> items);
 }
 
-public class ProcurementRequestService(IDbConnectionFactory dbConnectionFactory) : IProcurementRequestService
+public class ProcurementRequestService : IProcurementRequestService
 {
-    private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
+    private readonly IDbConnectionFactory _dbConnectionFactory;
+
+    public ProcurementRequestService(IDbConnectionFactory dbConnectionFactory)
+    {
+        _dbConnectionFactory = dbConnectionFactory;
+    }
 
     // Saves the request and its items, and returns the new request's id.
-    public int Create(int userId, IReadOnlyList<ItemViewModel> items)
+    public int SaveProcurementRequests(int userId, IReadOnlyList<ItemViewModel> items)
     {
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
+
         dbConnection.Open();
 
-        // A transaction so a failure part way through cannot leave a request with items missing.
-        using IDbTransaction transaction = dbConnection.BeginTransaction();
+        // var request = dbConnection.Execute("INSERT INTO ProcurementRequests(requestedByUserId, createdUtc");
 
-        int requestId = dbConnection.ExecuteScalar<int>(
-            """
-            INSERT INTO ProcurementRequests (requestedByUserId, createdUtc)
-            VALUES (@UserId, UTC_TIMESTAMP());
-            SELECT LAST_INSERT_ID();
-            """,
-            new { UserId = userId },
-            transaction);
+        using IDbTransaction dbTransaction = dbConnection.BeginTransaction();
 
-        dbConnection.Execute(
-            """
-            INSERT INTO ProcurementRequestItems (procurementRequestId, itemId, quantity, stockRemaining, neededBy)
-            VALUES (@RequestId, @ItemId, @Quantity, @StockRemaining, @NeededBy)
-            """,
-            items.Select(item => new
+        int requestId = dbConnection.ExecuteScalar<int>(@"insert into ProcurementRequests (requestedByUserId, createdUtc) 
+                                                                                       values (@requestedByUserId, @createdUtc);
+                                                              select LAST_INSERT_ID();",
+            new
             {
-                RequestId = requestId,
-                ItemId = item.Id,
-                item.Quantity,
-                item.StockRemaining,
-                NeededBy = item.NeededBy!.Value.ToDateTime(TimeOnly.MinValue)
-            }),
-            transaction);
+                requestedByUserId = userId,
+                createdUtc = DateTime.UtcNow
+            }, dbTransaction);
 
-        transaction.Commit();
+        foreach (ItemViewModel item in items)
+        {
+            dbConnection.Execute(@"insert into ProcurementRequestItems (itemId, quantity, stockRemaining, neededBy, procurementRequestId)
+                                                                values (@itemId, @quantity, @stockRemaining, @neededBy, @procurementRequestId);",
+                new
+                {
+                    itemId = item.Id,
+                    quantity = item.Quantity,
+                    stockRemaining = item.StockRemaining,
+                    neededBy = item.NeededBy,
+                    procurementRequestId = requestId
+                }, dbTransaction);
+        }
+
+        dbTransaction.Commit();
         return requestId;
     }
 }

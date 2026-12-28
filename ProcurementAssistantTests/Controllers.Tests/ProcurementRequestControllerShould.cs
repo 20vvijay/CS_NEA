@@ -37,7 +37,7 @@ public class ProcurementRequestControllerShould
     {
         // Arrange
         ProcurementRequestViewModel viewModel = RequestFor(Line(1, Tomorrow), Line(2, Tomorrow));
-        A.CallTo(() => _requestService.Create(7, viewModel.Items)).Returns(42);
+        A.CallTo(() => _requestService.SaveProcurementRequests(7, viewModel.Items)).Returns(42);
 
         // Act
         IActionResult result = _controller.Create(viewModel);
@@ -59,7 +59,7 @@ public class ProcurementRequestControllerShould
 
         // Assert
         DateOnly?[] expected = [Tomorrow.AddDays(6), Tomorrow];
-        A.CallTo(() => _requestService.Create(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
+        A.CallTo(() => _requestService.SaveProcurementRequests(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
             items => items.Select(item => item.NeededBy).SequenceEqual(expected)))).MustHaveHappenedOnceExactly();
     }
 
