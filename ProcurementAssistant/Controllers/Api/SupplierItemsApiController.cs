@@ -24,7 +24,7 @@ namespace ProcurementAssistant.Controllers.Api
         // Adds an item to a supplier, or updates it. [ApiController] has already returned 400 if
         // the request is not valid.
         [HttpPost]
-        public IActionResult Save(int supplierId, SaveSupplierItemRequest request)
+        public IActionResult Save(int supplierId, SupplierItemEditRequest request)
         {
             if (!_supplierService.SaveItem(supplierId, request))
             {

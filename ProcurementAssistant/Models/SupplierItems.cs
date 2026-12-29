@@ -11,7 +11,7 @@ public class SupplierItem : Item
 
 // The JSON body of POST /api/suppliers/{supplierId}/items. Everything is nullable and required, so
 // that a caller who leaves a value out is told, rather than having it saved as 0 or false.
-public record SaveSupplierItemRequest
+public record SupplierItemEditRequest
 {
     [Required(ErrorMessage = "Select an item.")]
     public int? ItemId { get; set; }

@@ -8,7 +8,7 @@ public interface ISupplierService
 {
     IReadOnlyList<Supplier> GetSuppliers();
     IReadOnlyList<SupplierItem> GetItems(int supplierId);
-    bool SaveItem(int supplierId, SaveSupplierItemRequest request);
+    bool SaveItem(int supplierId, SupplierItemEditRequest request);
 }
 
 public class SupplierService(IDbConnectionFactory dbConnectionFactory) : ISupplierService
@@ -39,7 +39,7 @@ public class SupplierService(IDbConnectionFactory dbConnectionFactory) : ISuppli
 
     // Adds the item to the supplier, or updates it if the supplier already has it.
     // Returns false when there is no such supplier or item.
-    public bool SaveItem(int supplierId, SaveSupplierItemRequest request)
+    public bool SaveItem(int supplierId, SupplierItemEditRequest request)
     {
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
 

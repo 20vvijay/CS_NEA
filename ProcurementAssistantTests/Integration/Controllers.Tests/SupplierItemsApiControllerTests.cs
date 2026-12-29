@@ -17,7 +17,7 @@ public class SupplierItemsApiControllerTests
     {
         private const string Url = "/api/suppliers/3/items";
 
-        private static readonly SaveSupplierItemRequest ValidRequest = new SaveSupplierItemRequest
+        private static readonly SupplierItemEditRequest ValidRequest = new SupplierItemEditRequest
         {
             ItemId = 5, Price = 8.20m, DiscountPercent = 15, IsRetailPricePrinted = true
         };
