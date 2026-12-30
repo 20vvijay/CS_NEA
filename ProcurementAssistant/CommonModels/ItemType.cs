@@ -1,4 +1,4 @@
-namespace ProcurementAssistant.Models
+namespace ProcurementAssistant.CommonModels
 {
     public record ItemType
     {

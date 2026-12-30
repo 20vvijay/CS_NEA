@@ -1,3 +1,5 @@
+using ProcurementAssistant.CommonModels;
+
 namespace ProcurementAssistant.Models.SupplierItemsControllerModels;
 
 public class SupplierItemsViewModel

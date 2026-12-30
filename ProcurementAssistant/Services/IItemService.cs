@@ -1,5 +1,6 @@
 using System.Data;
 using Dapper;
+using ProcurementAssistant.CommonModels;
 using ProcurementAssistant.Models;
 
 namespace ProcurementAssistant.Services;

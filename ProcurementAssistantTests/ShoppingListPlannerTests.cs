@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ProcurementAssistant.CommonModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistantTests

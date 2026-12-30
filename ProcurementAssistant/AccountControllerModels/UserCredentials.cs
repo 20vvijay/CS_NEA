@@ -1,4 +1,4 @@
-﻿namespace ProcurementAssistant.Models.AccountControllerModels;
+﻿namespace ProcurementAssistant.AccountControllerModels;
 
 // The username and password hash from the database (for login verification)
 public record UserCredentials

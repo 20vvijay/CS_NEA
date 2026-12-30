@@ -1,3 +1,5 @@
+using ProcurementAssistant.CommonModels;
+
 namespace ProcurementAssistant.Models.SupplierItemsControllerModels;
 
 // An item as one supplier sells it. Price is what that supplier charges, before any discount.

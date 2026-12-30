@@ -13,13 +13,8 @@ CREATE TABLE IF NOT EXISTS Users
     emailAddress VARCHAR(255) NULL,
     passwordHash VARCHAR(128) NOT NULL,
     isActive     BOOLEAN      NOT NULL DEFAULT TRUE,
-    roleId       INT UNSIGNED NOT NULL,
     createdUtc   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     lastLoginUtc DATETIME     NULL,
-
     PRIMARY KEY (id),
-    UNIQUE KEY ux_Users_username (username),
-    KEY ix_Users_roleId (roleId),
-    CONSTRAINT fk_Users_Roles
-        FOREIGN KEY (roleId) REFERENCES Roles (roleId)
+    UNIQUE KEY ux_Users_username (username)
 );

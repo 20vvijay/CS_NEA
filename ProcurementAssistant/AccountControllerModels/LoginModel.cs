@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace ProcurementAssistant.Models.AccountControllerModels
+namespace ProcurementAssistant.AccountControllerModels
 {
     // The username and password sent from the frontend for logging in, yet to be verified
     public class LoginModel

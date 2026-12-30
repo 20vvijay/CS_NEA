@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using ProcurementAssistant.CommonModels;
 
 namespace ProcurementAssistant.Models.ProcurementRequestControllerModels
 {

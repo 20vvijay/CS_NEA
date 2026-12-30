@@ -1,3 +1,5 @@
+using ProcurementAssistant.CommonModels;
+
 namespace ProcurementAssistant.Models.ShoppingListModels;
 
 public class RequestedItem : Item

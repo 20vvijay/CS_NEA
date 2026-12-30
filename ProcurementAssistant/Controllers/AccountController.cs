@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.StaticFiles.Infrastructure;
+using ProcurementAssistant.AccountControllerModels;
 using ProcurementAssistant.Services;
-using ProcurementAssistant.Models.AccountControllerModels;
 
 namespace ProcurementAssistant.Controllers
 {
@@ -58,8 +58,6 @@ namespace ProcurementAssistant.Controllers
 
                 AddClaimIfValid(claimsList, ClaimTypes.NameIdentifier, user.Id);
                 AddClaimIfNotEmpty(claimsList, ClaimTypes.Name, user.UserName);
-                AddClaimIfNotEmpty(claimsList, ClaimTypes.Email, user.EmailAddress);
-                AddClaimIfValid(claimsList, ClaimTypes.Role, user.RoleId);
 
                 ClaimsIdentity identity = new ClaimsIdentity(
                     claimsList,

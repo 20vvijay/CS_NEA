@@ -1,4 +1,4 @@
-namespace ProcurementAssistant.Models;
+namespace ProcurementAssistant.CommonModels;
 
 // One period that a site is open for, every week. It can last past midnight or for several days, and a
 // closing point earlier in the week than the opening one is in the following week.

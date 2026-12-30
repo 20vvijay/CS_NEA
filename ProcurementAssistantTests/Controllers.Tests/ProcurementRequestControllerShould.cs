@@ -3,6 +3,7 @@ using System.Security.Claims;
 using FakeItEasy;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ProcurementAssistant.CommonModels;
 using ProcurementAssistant.Controllers;
 using ProcurementAssistant.Models;
 using ProcurementAssistant.Models.ProcurementRequestControllerModels;
