@@ -1,4 +1,6 @@
+using System.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using ProcurementAssistant.Models;
 using ProcurementAssistant.Services;
 
@@ -10,7 +12,9 @@ public class PasswordHashingTests
     public void HashPassword()
     {
         // Arrange
-        UserService userService = new UserService();
+
+        IDbConnectionFactory testDbConnectionFactory = new TestDbConnectionFactory();
+        UserService userService = new UserService(testDbConnectionFactory);
         LoginModel model = new LoginModel
         {
             Username = "testuser",
@@ -30,5 +34,13 @@ public class PasswordHashingTests
         Assert.Equal(
             PasswordVerificationResult.Failed,
             hasher.VerifyHashedPassword(model, passwordHash, "incorrect-password"));
+    }
+}
+
+public class TestDbConnectionFactory : IDbConnectionFactory
+{
+    public IDbConnection CreateConnection()
+    {
+        throw new NotImplementedException();
     }
 }
