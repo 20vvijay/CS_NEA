@@ -1,7 +1,7 @@
 using System.Data;
 using Dapper;
 using ProcurementAssistant.CommonModels;
-using ProcurementAssistant.SupplierItemsControllerModels;
+using ProcurementAssistant.SupplierCatalogueControllerModels;
 
 namespace ProcurementAssistant.Services;
 

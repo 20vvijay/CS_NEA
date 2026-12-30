@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ProcurementAssistant.SupplierItemsControllerModels;
+namespace ProcurementAssistant.SupplierCatalogueControllerModels;
 
 public record SupplierItemEditViewModel
 {

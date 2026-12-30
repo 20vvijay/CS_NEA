@@ -32,12 +32,14 @@ public class ShoppingListService : IShoppingListService
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
 
         // 1. Get All ProcurementRequestItems for the RequestId
-        IReadOnlyList<RequestedItem> requestdItems = dbConnection.Query<RequestedItem>(@"select itemId As Id, quantity, stockRemaining, neededBy
-                                                                     from ProcurementRequestItems
-                                                                     where procurementRequestId = @requestId;", new
+        List<RequestedItem> requestdItems = dbConnection.Query<RequestedItem>(@"select i.itemId As Id, i.itemName As Name, quantity, stockRemaining, neededBy, retailPrice, valueOfMeasure, unitOfMeasure, i.itemType As type, i.itemCategory As category, brand
+from ProcurementRequestItems As p
+join Items as i on p.itemId = i.itemId
+where p.procurementRequestId = @requestId
+order by itemName;", new
         {
             requestId = requestId
-        }).ToList();
+        }).AsList();
 
         if (requestdItems.Count == 0)
         {
@@ -45,21 +47,23 @@ public class ShoppingListService : IShoppingListService
         }
 
         // 2. Then Get All Matching Supplier Items for the Request
-        IReadOnlyList<SupplierOffer> supplierItems = dbConnection.Query<SupplierOffer>(@"select p.itemId As itemId, supplierId, price, discountPercent, isRetailPricePrinted
-                                                                                         from ProcurementRequestItems As p, ItemSuppliers As i
-                                                                                         where p.itemId = i.itemId
-                                                                                         and procurementRequestId = @requestId;", new
+        List<SupplierOffer> supplierItems = dbConnection.Query<SupplierOffer>(@"select p.itemId As itemId, s.supplierName, price, discountPercent, isRetailPricePrinted, siteId, siteName
+from ProcurementRequestItems As p
+join ItemSuppliers as i on p.itemId = i.itemId
+join Suppliers as s on s.supplierId = i.supplierId
+join Sites as l on i.supplierId = l.supplierId
+where procurementRequestId = @requestId;", new
         {
             requestId = requestId
-        }).ToList();
+        }).AsList();
 
         // 3. Get All the SiteIds for the RequestId & Use to Get All The Supplier Opening Times
         IEnumerable<OpeningHoursRow> openingHoursRows = dbConnection.Query<OpeningHoursRow>(@"select s.siteId, opensWeekday, opensAt, closesWeekday, closesAt
-                                                                                       from ProcurementRequestItems As p, ItemSuppliers As i, Sites as s, SiteOpeningHours as o
-                                                                                       where p.itemId = i.itemId
-                                                                                       and i.supplierId = s.supplierId
-                                                                                       and s.siteId = o.siteId
-                                                                                       and procurementRequestId = @requestId;", new
+from ProcurementRequestItems As p
+join ItemSuppliers as i on p.itemId = i.itemId
+join Sites as s on i.supplierId = s.supplierId
+join SiteOpeningHours as o on s.siteId = o.siteId
+where procurementRequestId = @requestId;", new
         {
             requestId = requestId
         });
@@ -95,3 +99,4 @@ public static partial class Extensions
         services.AddScoped<IShoppingListService, ShoppingListService>();
     }
 }
+

@@ -1,7 +1,7 @@
 @using System.Globalization
 @using ProcurementAssistant.CommonModels
-@using ProcurementAssistant.SupplierItemsControllerModels
-@model ProcurementAssistant.SupplierItemsControllerModels.SupplierCatalogueViewModel
+@using ProcurementAssistant.SupplierCatalogueControllerModels
+@model SupplierCatalogueViewModel
 
 @{
     ViewData["Title"] = "Supplier Catalogue";
@@ -70,7 +70,7 @@
             <label for="item" class="form-label">Item (ID)</label>
             <select id="item" class="form-select" aria-describedby="item-error" required>
                 <option value="">Select an item</option>
-                @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category?.Name ?? "Other"))
+                @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category ?? "Other"))
                 {
                     <optgroup label="@category.Key">
                         @foreach (Item item in category)

@@ -1,6 +1,6 @@
 using ProcurementAssistant.CommonModels;
 
-namespace ProcurementAssistant.SupplierItemsControllerModels;
+namespace ProcurementAssistant.SupplierCatalogueControllerModels;
 
 public class SupplierCatalogueViewModel
 {

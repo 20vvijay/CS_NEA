@@ -43,7 +43,7 @@ else
                     <div role="cell">
                         <select name="Items[@i].Id" data-field="Id" class="form-select @InvalidClass(i, "Id")" aria-label="Item and ID" required>
                             <option value="">Select an item</option>
-                            @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category?.Name ?? "Other"))
+                            @foreach (var category in Model.AvailableItems.GroupBy(item => item.Category ?? "Other"))
                             {
                                 <optgroup label="@category.Key">
                                     @foreach (Item item in category)

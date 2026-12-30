@@ -6,12 +6,12 @@ namespace ProcurementAssistant.CommonModels
 
         public string? Name { get; set; }
         public string? Brand { get; set; }
-        public ItemCategory? Category { get; set; }
+        public string? Type { get; set; }
+        public string? Category { get; set; }
 
         // e.g. a 500 g pack has ValueOfMeasure 500 and UnitOfMeasure "g".
         public decimal ValueOfMeasure { get; set; }
         public string? UnitOfMeasure { get; set; }
-        public decimal Price { get; set; }
 
         // Everything needed to tell similar items apart, e.g. "Milk - Cravendale - 2 l (ID 4)".
         public string Description
