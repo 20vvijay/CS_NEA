@@ -1,4 +1,5 @@
 using System.Data;
+using System.Diagnostics.CodeAnalysis;
 using Dapper;
 using ProcurementAssistant.Models;
 using ProcurementAssistant.Models.ShoppingListModels;
@@ -28,25 +29,30 @@ public class ShoppingListService : IShoppingListService
     // Null when there is no such request. Worked out afresh each time, so it always uses current prices.
     public ShoppingList? GetForRequest(int requestId)
     {
+        ShoppingListSettings shoppingListSettings = new ShoppingListSettings();
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
 
-        using IDbTransaction dbTransaction = dbConnection.BeginTransaction();
         // 1. Get All ProcurementRequestItems for the RequestId
         IReadOnlyList<RequestedItem> requestdItems = dbConnection.Query<RequestedItem>(@"select itemId As Id, quantity, stockRemaining, neededBy
                                                                      from ProcurementRequestItems
                                                                      where procurementRequestId = @requestId;", new
         {
             requestId = requestId
-        }, dbTransaction).ToList();
+        }).ToList();
+
+        if (requestdItems.Count == 0)
+        {
+            return null;
+        }
 
         // 2. Then Get All Matching Supplier Items for the Request
-        IReadOnlyList<SupplierOffer> supplierItems = dbConnection.Query<SupplierOffer>(@"select p.itemId As itemId, supplerId, price, discountPercent, isRetailPricePrinted
+        IReadOnlyList<SupplierOffer> supplierItems = dbConnection.Query<SupplierOffer>(@"select p.itemId As itemId, supplierId, price, discountPercent, isRetailPricePrinted
                                                                                          from ProcurementRequestItems As p, ItemSuppliers As i
                                                                                          where p.itemId = i.itemId
                                                                                          and procurementRequestId = @requestId;", new
         {
             requestId = requestId
-        }, dbTransaction).ToList();
+        }).ToList();
 
         // 3. Get All the SiteIds for the RequestId & Use to Get All The Supplier Opening Times
         IEnumerable<OpeningHoursRow> openingHoursRows = dbConnection.Query<OpeningHoursRow>(@"select s.siteId, opensWeekday, opensAt, closesWeekday, closesAt
@@ -57,15 +63,13 @@ public class ShoppingListService : IShoppingListService
                                                                                        and procurementRequestId = @requestId;", new
         {
             requestId = requestId
-        }, dbTransaction);
-        //foreach (OpeningHoursRow row in openingHoursRows)
-        //{
-        //    ILookup<int, OperationalTime> openingHours = openingHoursRows.ToLookup(row.SiteId);
-        //}
+        });
+
+        ILookup<int, OperationalTime> openingHours =
+            openingHoursRows.ToLookup(row => row.SiteId, row => row.ToOperationalTime());
 
         // 4. Then pass these values into ShoppingPlan and return result
-
-        return null;
+        return ShoppingListPlanner.Plan(requestId ,requestdItems, supplierItems, openingHours, DateTime.Now, shoppingListSettings);
     }
 
     // A row of SiteOpeningHours. MySQL returns a TIME column as a TimeSpan.

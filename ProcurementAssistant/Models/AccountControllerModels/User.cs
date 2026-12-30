@@ -1,5 +1,6 @@
 ﻿namespace ProcurementAssistant.Models.AccountControllerModels;
 
+// Get user information for use in the cookie
 public class User
 {
     public int Id { get; set; }

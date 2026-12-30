@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace ProcurementAssistant.Models.ProcurementRequestControllerModels
 {
+    // Contains list of ItemViewModels being submitted & Available Items from the Database
     public class ProcurementRequestViewModel
     {
         // With no needed by date, an item can be bought on any day up to this many days from today.
