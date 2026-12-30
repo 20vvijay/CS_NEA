@@ -57,7 +57,7 @@ public class PageErrorTests
             {
                 ["Items[0].Id"] = "1", ["Items[0].StockRemaining"] = "", ["Items[0].Quantity"] = "1",
                 ["Items[1].Id"] = "2", ["Items[1].StockRemaining"] = "-1", ["Items[1].Quantity"] = "0"
-            }, "/ProcurementRequest/SaveProcurementRequests");
+            }, "/ProcurementRequest/SaveAndGetId");
 
             // Assert
             Assert.Matches("""data-valmsg-for="Items\[1\].StockRemaining"[^>]*>Stock must be between 0 and 100000.<""", html);

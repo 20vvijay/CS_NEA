@@ -14,7 +14,7 @@ public class ProcurementRequestControllerShould
 {
     private static readonly DateOnly Tomorrow = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
 
-    private readonly IProcurementRequestService _requestService = A.Fake<IProcurementRequestService>();
+    private readonly IProcurementRequestPersister _requestPersister = A.Fake<IProcurementRequestPersister>();
     private readonly IShoppingListService _shoppingListService = A.Fake<IShoppingListService>();
     private readonly ProcurementRequestController _controller;
 
@@ -24,7 +24,7 @@ public class ProcurementRequestControllerShould
         A.CallTo(() => itemService.GetItems()).Returns([new Item { Id = 1 }, new Item { Id = 2 }]);
 
         ClaimsIdentity identity = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "7")]);
-        _controller = new ProcurementRequestController(itemService, _requestService, _shoppingListService, TimeProvider.System)
+        _controller = new ProcurementRequestController(itemService, _requestPersister, _shoppingListService, TimeProvider.System)
         {
             ControllerContext = new ControllerContext
             {
@@ -38,7 +38,7 @@ public class ProcurementRequestControllerShould
     {
         // Arrange
         ProcurementRequestViewModel viewModel = RequestFor(Line(1, Tomorrow), Line(2, Tomorrow));
-        A.CallTo(() => _requestService.SaveProcurementRequests(7, viewModel.Items)).Returns(42);
+        A.CallTo(() => _requestPersister.SaveAndGetId(7, viewModel.Items)).Returns(42);
 
         // Act
         IActionResult result = _controller.Create(viewModel);
@@ -60,7 +60,7 @@ public class ProcurementRequestControllerShould
 
         // Assert
         DateOnly?[] expected = [Tomorrow.AddDays(6), Tomorrow];
-        A.CallTo(() => _requestService.SaveProcurementRequests(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
+        A.CallTo(() => _requestPersister.SaveAndGetId(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
             items => items.Select(item => item.NeededBy).SequenceEqual(expected)))).MustHaveHappenedOnceExactly();
     }
 
@@ -122,7 +122,7 @@ public class ProcurementRequestControllerShould
         // Assert
         Assert.Same(viewModel, Assert.IsType<ViewResult>(result).Model);
         Assert.Equal(expectedError, Assert.Single(_controller.ModelState[""]!.Errors).ErrorMessage);
-        A.CallTo(_requestService).MustNotHaveHappened();
+        A.CallTo(_requestPersister).MustNotHaveHappened();
     }
 
     private static ProcurementRequestViewModel RequestFor(params ItemViewModel[] items) =>

@@ -12,18 +12,18 @@ namespace ProcurementAssistant.Controllers
     public class ProcurementRequestController : Controller
     {
         private readonly IItemService _itemService;
-        private readonly IProcurementRequestService _procurementRequestService;
+        private readonly IProcurementRequestPersister _procurementRequestPersister;
         private readonly IShoppingListService _shoppingListService;
         private readonly TimeProvider _timeProvider;
 
         public ProcurementRequestController(
             IItemService itemService,
-            IProcurementRequestService procurementRequestService,
+            IProcurementRequestPersister procurementRequestPersister,
             IShoppingListService shoppingListService,
             TimeProvider timeProvider)
         {
             _itemService = itemService;
-            _procurementRequestService = procurementRequestService;
+            _procurementRequestPersister = procurementRequestPersister;
             _shoppingListService = shoppingListService;
             _timeProvider = timeProvider;
         }
@@ -52,7 +52,7 @@ namespace ProcurementAssistant.Controllers
             }
 
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            int requestId = _procurementRequestService.SaveProcurementRequests(userId, viewModel.Items);
+            int requestId = _procurementRequestPersister.SaveAndGetId(userId, viewModel.Items);
 
             return RedirectToAction(nameof(ShoppingList), new { id = requestId });
         }

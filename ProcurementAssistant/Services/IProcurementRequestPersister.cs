@@ -4,22 +4,22 @@ using ProcurementAssistant.Models.ProcurementRequestControllerModels;
 
 namespace ProcurementAssistant.Services;
 
-public interface IProcurementRequestService
+public interface IProcurementRequestPersister
 {
-    int SaveProcurementRequests(int userId, IReadOnlyList<ItemViewModel> items);
+    int SaveAndGetId(int userId, IReadOnlyList<ItemViewModel> items);
 }
 
-public class ProcurementRequestService : IProcurementRequestService
+public class ProcurementRequestPersister : IProcurementRequestPersister
 {
     private readonly IDbConnectionFactory _dbConnectionFactory;
 
-    public ProcurementRequestService(IDbConnectionFactory dbConnectionFactory)
+    public ProcurementRequestPersister(IDbConnectionFactory dbConnectionFactory)
     {
         _dbConnectionFactory = dbConnectionFactory;
     }
 
     // Saves the request and its items, and returns the new request's id.
-    public int SaveProcurementRequests(int userId, IReadOnlyList<ItemViewModel> items)
+    public int SaveAndGetId(int userId, IReadOnlyList<ItemViewModel> items)
     {
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
 
@@ -61,6 +61,6 @@ public static partial class Extensions
 {
     public static void AddProcurementRequestService(this IServiceCollection services)
     {
-        services.AddScoped<IProcurementRequestService, ProcurementRequestService>();
+        services.AddScoped<IProcurementRequestPersister, ProcurementRequestPersister>();
     }
 }
