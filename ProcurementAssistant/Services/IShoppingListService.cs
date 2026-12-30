@@ -32,27 +32,38 @@ public class ShoppingListService : IShoppingListService
 
         using IDbTransaction dbTransaction = dbConnection.BeginTransaction();
         // 1. Get All ProcurementRequestItems for the RequestId
-        IEnumerable<RequestedItem> requestdItems = dbConnection.Query<RequestedItem>(@"select itemId As Id, quantity, stockRemaining, neededBy
+        IReadOnlyList<RequestedItem> requestdItems = dbConnection.Query<RequestedItem>(@"select itemId As Id, quantity, stockRemaining, neededBy
                                                                      from ProcurementRequestItems
                                                                      where procurementRequestId = @requestId;", new
         {
             requestId = requestId
-        }, dbTransaction);
+        }, dbTransaction).ToList();
 
         // 2. Then Get All Matching Supplier Items for the Request
-        IEnumerable<SupplierOffer> supplierItems = dbConnection.Query<SupplierOffer>(@"select supplerId, price, discountPercent, isRetailPricePrinted
+        IReadOnlyList<SupplierOffer> supplierItems = dbConnection.Query<SupplierOffer>(@"select p.itemId As itemId, supplerId, price, discountPercent, isRetailPricePrinted
                                                                                          from ProcurementRequestItems As p, ItemSuppliers As i
                                                                                          where p.itemId = i.itemId
                                                                                          and procurementRequestId = @requestId;", new
         {
             requestId = requestId
+        }, dbTransaction).ToList();
+
+        // 3. Get All the SiteIds for the RequestId & Use to Get All The Supplier Opening Times
+        IEnumerable<OpeningHoursRow> openingHoursRows = dbConnection.Query<OpeningHoursRow>(@"select s.siteId, opensWeekday, opensAt, closesWeekday, closesAt
+                                                                                       from ProcurementRequestItems As p, ItemSuppliers As i, Sites as s, SiteOpeningHours as o
+                                                                                       where p.itemId = i.itemId
+                                                                                       and i.supplierId = s.supplierId
+                                                                                       and s.siteId = o.siteId
+                                                                                       and procurementRequestId = @requestId;", new
+        {
+            requestId = requestId
         }, dbTransaction);
+        //foreach (OpeningHoursRow row in openingHoursRows)
+        //{
+        //    ILookup<int, OperationalTime> openingHours = openingHoursRows.ToLookup(row.SiteId);
+        //}
 
-        // 3. Get All the SiteIds for the RequestId
-
-
-        // 4. Then Get All The Supplier Opening Times
-        // 5. Then pass these values into ShoppingPlan and return result
+        // 4. Then pass these values into ShoppingPlan and return result
 
         return null;
     }
