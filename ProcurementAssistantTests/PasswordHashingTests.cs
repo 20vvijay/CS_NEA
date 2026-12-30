@@ -1,6 +1,6 @@
 using FakeItEasy;
 using Microsoft.AspNetCore.Identity;
-using ProcurementAssistant.Models;
+using ProcurementAssistant.Models.AccountControllerModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistantTests;

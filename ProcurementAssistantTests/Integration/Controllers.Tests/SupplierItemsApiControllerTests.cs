@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ProcurementAssistant;
-using ProcurementAssistant.Models;
+using ProcurementAssistant.Models.SupplierItemsControllerModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistantTests.Integration.Controllers.Tests;

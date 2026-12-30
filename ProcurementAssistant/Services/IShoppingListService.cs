@@ -1,6 +1,7 @@
 using System.Data;
 using Dapper;
 using ProcurementAssistant.Models;
+using ProcurementAssistant.Models.ShoppingListModels;
 
 namespace ProcurementAssistant.Services;
 

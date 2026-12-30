@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 
-namespace ProcurementAssistant.Models
+namespace ProcurementAssistant.Models.AccountControllerModels
 {
     
     public class LoginModel

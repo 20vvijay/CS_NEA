@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using Dapper;
 using Microsoft.AspNetCore.Identity;
-using ProcurementAssistant.Models;
+using ProcurementAssistant.Models.AccountControllerModels;
 
 namespace ProcurementAssistant.Services;
 

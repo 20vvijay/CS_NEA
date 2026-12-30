@@ -1,4 +1,5 @@
 using ProcurementAssistant.Models;
+using ProcurementAssistant.Models.ShoppingListModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistantTests.Services.Tests;

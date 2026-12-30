@@ -1,4 +1,4 @@
-﻿namespace ProcurementAssistant.Models;
+﻿namespace ProcurementAssistant.Models.AccountControllerModels;
 
 public record UserCredentials
 {

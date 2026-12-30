@@ -1,4 +1,4 @@
-namespace ProcurementAssistant.Models;
+namespace ProcurementAssistant.Models.ShoppingListModels;
 
 // The averages used to plan shopping trips. Set in the ShoppingList section of appsettings.json.
 public record ShoppingListSettings

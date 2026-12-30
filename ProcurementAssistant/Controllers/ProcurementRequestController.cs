@@ -1,7 +1,8 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProcurementAssistant.Models;
+using ProcurementAssistant.Models.ProcurementRequestControllerModels;
+using ProcurementAssistant.Models.ShoppingListModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistant.Controllers

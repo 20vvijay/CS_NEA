@@ -2,11 +2,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using ProcurementAssistant.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.StaticFiles.Infrastructure;
 using ProcurementAssistant.Services;
+using ProcurementAssistant.Models.AccountControllerModels;
 
 namespace ProcurementAssistant.Controllers
 {
