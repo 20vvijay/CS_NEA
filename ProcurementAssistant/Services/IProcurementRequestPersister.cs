@@ -1,12 +1,12 @@
 using System.Data;
 using Dapper;
-using ProcurementAssistant.Models.ProcurementRequestControllerModels;
+using ProcurementAssistant.ProcurementRequestControllerModels;
 
 namespace ProcurementAssistant.Services;
 
 public interface IProcurementRequestPersister
 {
-    int SaveAndGetId(int userId, IReadOnlyList<ItemViewModel> items);
+    int SaveAndGetId(int userId, IReadOnlyList<RequestItemViewModel> items);
 }
 
 public class ProcurementRequestPersister : IProcurementRequestPersister
@@ -19,7 +19,7 @@ public class ProcurementRequestPersister : IProcurementRequestPersister
     }
 
     // Saves the request and its items, and returns the new request's id.
-    public int SaveAndGetId(int userId, IReadOnlyList<ItemViewModel> items)
+    public int SaveAndGetId(int userId, IReadOnlyList<RequestItemViewModel> items)
     {
         using IDbConnection dbConnection = _dbConnectionFactory.CreateConnection();
 
@@ -38,7 +38,7 @@ public class ProcurementRequestPersister : IProcurementRequestPersister
                 createdUtc = DateTime.UtcNow
             }, dbTransaction);
 
-        foreach (ItemViewModel item in items)
+        foreach (RequestItemViewModel item in items)
         {
             dbConnection.Execute(@"insert into ProcurementRequestItems (itemId, quantity, stockRemaining, neededBy, procurementRequestId)
                                                                 values (@itemId, @quantity, @stockRemaining, @neededBy, @procurementRequestId);",

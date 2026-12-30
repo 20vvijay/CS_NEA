@@ -1,6 +1,6 @@
 ﻿@using ProcurementAssistant.CommonModels
-@using ProcurementAssistant.Models.ProcurementRequestControllerModels
-@model ProcurementAssistant.Models.ProcurementRequestControllerModels.ProcurementRequestViewModel
+@using ProcurementAssistant.ProcurementRequestControllerModels
+@model ProcurementAssistant.ProcurementRequestControllerModels.ProcurementRequestViewModel
 @inject TimeProvider Clock
 
 @{
@@ -10,7 +10,7 @@
     var uk = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
 
     // Start with one blank row. After a rejected submission, show the rows that were entered.
-    List<ItemViewModel?> rows = Model.Items.Count > 0 ? [.. Model.Items] : [null];
+    List<RequestItemViewModel?> rows = Model.Items.Count > 0 ? [.. Model.Items] : [null];
 
     // The class that marks a field as wrong, when the server found an error in it.
     string InvalidClass(int row, string field) =>

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProcurementAssistant.CommonModels;
 using ProcurementAssistant.Controllers;
 using ProcurementAssistant.Models;
-using ProcurementAssistant.Models.ProcurementRequestControllerModels;
+using ProcurementAssistant.ProcurementRequestControllerModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistantTests.Controllers.Tests;
@@ -61,7 +61,7 @@ public class ProcurementRequestControllerShould
 
         // Assert
         DateOnly?[] expected = [Tomorrow.AddDays(6), Tomorrow];
-        A.CallTo(() => _requestPersister.SaveAndGetId(7, A<IReadOnlyList<ItemViewModel>>.That.Matches(
+        A.CallTo(() => _requestPersister.SaveAndGetId(7, A<IReadOnlyList<RequestItemViewModel>>.That.Matches(
             items => items.Select(item => item.NeededBy).SequenceEqual(expected)))).MustHaveHappenedOnceExactly();
     }
 
@@ -69,10 +69,10 @@ public class ProcurementRequestControllerShould
     public void Accepts_an_item_with_no_stock_or_needed_by_date()
     {
         // Arrange
-        ItemViewModel item = new ItemViewModel { Id = 1, Quantity = 1 };
+        RequestItemViewModel requestItem = new RequestItemViewModel { Id = 1, Quantity = 1 };
 
         // Act
-        bool isValid = Validator.TryValidateObject(item, new ValidationContext(item), null, validateAllProperties: true);
+        bool isValid = Validator.TryValidateObject(requestItem, new ValidationContext(requestItem), null, validateAllProperties: true);
 
         // Assert
         Assert.True(isValid);
@@ -126,9 +126,9 @@ public class ProcurementRequestControllerShould
         A.CallTo(_requestPersister).MustNotHaveHappened();
     }
 
-    private static ProcurementRequestViewModel RequestFor(params ItemViewModel[] items) =>
+    private static ProcurementRequestViewModel RequestFor(params RequestItemViewModel[] items) =>
         new ProcurementRequestViewModel { Items = [.. items] };
 
-    private static ItemViewModel Line(int itemId, DateOnly? neededBy) =>
-        new ItemViewModel { Id = itemId, Quantity = 1, StockRemaining = 0, NeededBy = neededBy };
+    private static RequestItemViewModel Line(int itemId, DateOnly? neededBy) =>
+        new RequestItemViewModel { Id = itemId, Quantity = 1, StockRemaining = 0, NeededBy = neededBy };
 }

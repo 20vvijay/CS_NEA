@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ProcurementAssistant;
-using ProcurementAssistant.Models.SupplierItemsControllerModels;
 using ProcurementAssistant.Services;
+using ProcurementAssistant.SupplierItemsControllerModels;
 
 namespace ProcurementAssistantTests.Integration.Controllers.Tests;
 
@@ -17,7 +17,7 @@ public class SupplierItemsApiControllerTests
     {
         private const string Url = "/api/suppliers/3/items";
 
-        private static readonly SupplierItemEditRequest ValidRequest = new SupplierItemEditRequest
+        private static readonly SupplierItemEditViewModel ValidRequest = new SupplierItemEditViewModel
         {
             ItemId = 5, Price = 8.20m, DiscountPercent = 15, IsRetailPricePrinted = true
         };

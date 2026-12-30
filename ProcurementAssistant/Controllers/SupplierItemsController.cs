@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProcurementAssistant.Models.SupplierItemsControllerModels;
 using ProcurementAssistant.Services;
+using ProcurementAssistant.SupplierItemsControllerModels;
 
 namespace ProcurementAssistant.Controllers
 {

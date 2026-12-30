@@ -1,9 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ProcurementAssistant.Models.ProcurementRequestControllerModels;
+namespace ProcurementAssistant.ProcurementRequestControllerModels;
 
 // Procurement Request Per Item from the View
-public record ItemViewModel
+public record RequestItemViewModel
 {
     [Range(1, int.MaxValue, ErrorMessage = "Select an item in every row.")]
     public int Id { get; set; }

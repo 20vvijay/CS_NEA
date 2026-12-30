@@ -51,8 +51,9 @@ if (itemForm) {
             isRetailPricePrinted: tickBox.checked
         };
 
-        sendToApi(data);
-        location.reload();
+        sendToApi(data).then(() => {
+           windows.location.reload();
+        });
     }
 }
 

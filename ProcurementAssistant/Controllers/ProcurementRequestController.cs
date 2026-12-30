@@ -1,8 +1,8 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProcurementAssistant.Models.ProcurementRequestControllerModels;
 using ProcurementAssistant.Models.ShoppingListModels;
+using ProcurementAssistant.ProcurementRequestControllerModels;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistant.Controllers
@@ -46,7 +46,7 @@ namespace ProcurementAssistant.Controllers
                 return View("Index", viewModel);
             }
 
-            foreach (ItemViewModel item in viewModel.Items)
+            foreach (RequestItemViewModel item in viewModel.Items)
             {
                 item.NeededBy ??= today.AddDays(ProcurementRequestViewModel.DefaultDaysToBuy);
             }

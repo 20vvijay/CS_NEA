@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProcurementAssistant.Models.SupplierItemsControllerModels;
 using ProcurementAssistant.Services;
+using ProcurementAssistant.SupplierItemsControllerModels;
 
 namespace ProcurementAssistant.Controllers.Api
 {
@@ -24,7 +24,7 @@ namespace ProcurementAssistant.Controllers.Api
         // Adds an item to a supplier, or updates it. [ApiController] has already returned 400 if
         // the request is not valid.
         [HttpPost]
-        public IActionResult Save(int supplierId, SupplierItemEditRequest request)
+        public IActionResult Save(int supplierId, SupplierItemEditViewModel request)
         {
             if (!_supplierService.SaveItem(supplierId, request))
             {

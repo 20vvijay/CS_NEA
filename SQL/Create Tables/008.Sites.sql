@@ -7,7 +7,6 @@ CREATE TABLE IF NOT EXISTS Sites
     siteId        INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     supplierId    INT UNSIGNED  NOT NULL,
     siteName      VARCHAR(120)  NOT NULL,
-    postcode      VARCHAR(10)   NULL,
     distanceMiles DECIMAL(6, 2) NOT NULL,
 
     PRIMARY KEY (siteId),

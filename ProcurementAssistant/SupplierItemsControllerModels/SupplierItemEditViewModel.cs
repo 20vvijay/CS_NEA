@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ProcurementAssistant.Models.SupplierItemsControllerModels;
+namespace ProcurementAssistant.SupplierItemsControllerModels;
 
-public record SupplierItemEditRequest
+public record SupplierItemEditViewModel
 {
     [Required(ErrorMessage = "Select an item.")]
     public int? ItemId { get; set; }

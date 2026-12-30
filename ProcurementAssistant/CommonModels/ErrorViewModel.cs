@@ -1,6 +1,6 @@
 namespace ProcurementAssistant.CommonModels
 {
-    public class ErrorModel
+    public class ErrorViewModel
     {
         public int StatusCode { get; set; } = 500;
         public string? RequestId { get; set; }

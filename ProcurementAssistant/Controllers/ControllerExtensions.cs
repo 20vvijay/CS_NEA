@@ -16,7 +16,7 @@ namespace ProcurementAssistant.Controllers
         }
 
         public static ViewResult ErrorPage(this Controller controller, int statusCode) =>
-            controller.View("Error", new ErrorModel
+            controller.View("Error", new ErrorViewModel
             {
                 StatusCode = statusCode,
                 RequestId = Activity.Current?.Id ?? controller.HttpContext.TraceIdentifier
