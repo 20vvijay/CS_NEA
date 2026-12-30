@@ -3,6 +3,15 @@
 
 const procurementGrid = document.getElementById('procurement-request-grid');
 const rowTemplate = procurementGrid.querySelector('[data-request-row]').cloneNode(true);
+const templateFields = rowTemplate.querySelectorAll('[data-field]');
+templateFields.forEach(function (field) {
+
+    console.log(field);
+    console.log(field.value);
+    field.value = "";
+
+});
+
 
 try {
 

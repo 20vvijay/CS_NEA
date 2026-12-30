@@ -1,57 +1,71 @@
 ﻿
 const itemForm = document.getElementById('item-form');
 
-
 if (itemForm) {
+
+    const item = document.getElementById('item');
+    const price = document.getElementById('price');
+    const discount = document.getElementById('discount');
+    const tickBox = document.getElementsByClassName('form-check-input')[0];
 
     const editButtons = document.querySelectorAll('[data-edit]');
     const itemEditButton = document.getElementById('item');
-    const saveButton = document.getElementsByClassName('btn btn-primary align-self-start');
-
+  
     itemEditButton.addEventListener('click', itemEditClickHandler);
-    saveButton[0].addEventListener('click', saveClickHandler);
+
+    itemForm.addEventListener("submit", saveClickHandler);
+    
     editButtons.forEach(function (button) {
         addPerItemEventListener(button);
     });
 
-    // aka, after an item is chosen on the form at the bottom of the page
-    const item = document.getElementById("item");
-    const price = document.getElementById("price");
-    const discount = document.getElementById("discount");
-    const printed = document.getElementById("printed");
-    const error = document.getElementById("save-error");
-
-}
-
-function addPerItemEventListener(editButton) {
+    function addPerItemEventListener(editButton) {
     editButton.addEventListener('click', editRowClickHandler);
     console.log("Added Event Listener");
-}
+    }
 
-function editRowClickHandler(event) {
+    function editRowClickHandler(event) {
     const row = event.target.parentElement.parentElement;
-    console.log(row);
-
-
     const itemId = row.dataset.itemId;
     // const label = event.target.ariaLabel.substring(5);
     const itemPrice = row.dataset.price;
     const itemDiscount = row.dataset.discount;
-    console.log(discount);
 
     item.value = itemId;
     price.value = itemPrice;
     discount.value = itemDiscount;
+    }
+    
+    function itemEditClickHandler(){
+        price.value = 0;
+        discount.value = 0;
+    }
+
+    function saveClickHandler(event) {
+        event.preventDefault();
+
+            const data = {
+            itemId: Number(item.value),
+            price: price.valueAsNumber,
+            discountPercent: discount.valueAsNumber,
+            isRetailPricePrinted: tickBox.checked
+        };
+
+        sendToApi(data);
+        location.reload();
+    }
 }
 
-function itemEditClickHandler(event){
-    price.value = 0;
-    discount.value = 0;
-}
 
-function saveClickHandler(event) {
-    console.log(item.value);
-    console.log(price.value);
-    console.log(discount.value);
+async function sendToApi(data){
+        
+    const url = document.querySelector('[data-url]').dataset.url;
+    console.log(url);
+    await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data) // URL‑encoded string
+    });
 }
-
