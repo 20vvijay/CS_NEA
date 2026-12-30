@@ -12,9 +12,14 @@ public interface IUserService
     User? GetByUsername(string username);
 }
 
-public class UserService(IDbConnectionFactory dbConnectionFactory) : IUserService
+public class UserService : IUserService
 {
-    private readonly IDbConnectionFactory _dbConnectionFactory = dbConnectionFactory;
+    private readonly IDbConnectionFactory _dbConnectionFactory;
+
+    public UserService(IDbConnectionFactory dbConnectionFactory)
+    {
+        _dbConnectionFactory = dbConnectionFactory;
+    }
 
 
     public bool IsAuthenticatedUser(LoginModel model)

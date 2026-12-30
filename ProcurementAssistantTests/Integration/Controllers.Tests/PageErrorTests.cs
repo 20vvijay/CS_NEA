@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ProcurementAssistant;
 using ProcurementAssistant.CommonModels;
-using ProcurementAssistant.Models;
 using ProcurementAssistant.Services;
 
 namespace ProcurementAssistantTests.Integration.Controllers.Tests;

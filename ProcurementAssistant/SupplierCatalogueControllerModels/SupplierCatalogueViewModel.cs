@@ -2,7 +2,7 @@ using ProcurementAssistant.CommonModels;
 
 namespace ProcurementAssistant.SupplierItemsControllerModels;
 
-public class SupplierItemsViewModel
+public class SupplierCatalogueViewModel
 {
     public IReadOnlyList<Supplier> Suppliers { get; set; } = [];
 

@@ -1,6 +1,6 @@
 using ProcurementAssistant.CommonModels;
 
-namespace ProcurementAssistant.Models.ShoppingListModels;
+namespace ProcurementAssistant.ShoppingListModels;
 
 public class RequestedItem : Item
 {

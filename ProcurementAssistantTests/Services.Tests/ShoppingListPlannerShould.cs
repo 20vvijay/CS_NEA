@@ -1,7 +1,6 @@
 using ProcurementAssistant.CommonModels;
-using ProcurementAssistant.Models;
-using ProcurementAssistant.Models.ShoppingListModels;
 using ProcurementAssistant.Services;
+using ProcurementAssistant.ShoppingListModels;
 
 namespace ProcurementAssistantTests.Services.Tests;
 

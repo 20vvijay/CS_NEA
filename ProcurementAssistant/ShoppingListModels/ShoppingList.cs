@@ -1,4 +1,4 @@
-namespace ProcurementAssistant.Models.ShoppingListModels;
+namespace ProcurementAssistant.ShoppingListModels;
 
 // An item on a procurement request, as read back from the database.
 
@@ -11,9 +11,3 @@ public record ShoppingList(int RequestId, IReadOnlyList<ShoppingStop> Stops, IRe
     public decimal GoodsTotal => Stops.Sum(stop => stop.GoodsTotal);
     public decimal TravelTotal => Stops.Sum(stop => stop.TravelCost);
 }
-
-// The times for going to one site and back. LeaveAt is the earliest time worth leaving, and LeaveBy
-// is the latest that still allows the shopping to be finished before the site closes and in time
-// for every item bought there.
-
-// One supplier site to visit.

@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="ExplorePipeline/ExplorePipeline.csproj" Id="06953fe5-6a33-429f-b6a0-e1c3134c541b" />
   <Project Path="ProcurementAssistant/ProcurementAssistant.csproj" />
   <Project Path="ProcurementAssistantTests/ProcurementAssistantTests.csproj" />
 </Solution>

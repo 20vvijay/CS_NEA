@@ -1,9 +1,7 @@
 using System.Data;
-using System.Diagnostics.CodeAnalysis;
 using Dapper;
 using ProcurementAssistant.CommonModels;
-using ProcurementAssistant.Models;
-using ProcurementAssistant.Models.ShoppingListModels;
+using ProcurementAssistant.ShoppingListModels;
 
 namespace ProcurementAssistant.Services;
 

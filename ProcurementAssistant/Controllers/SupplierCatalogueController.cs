@@ -7,12 +7,12 @@ namespace ProcurementAssistant.Controllers
 {
     // Shows the page. Saving is done by the page posting to SupplierItemsApiController.
     [Authorize]
-    public class SupplierItemsController : Controller
+    public class SupplierCatalogueController : Controller
     {
         private readonly ISupplierService _supplierService;
         private readonly IItemService _itemService;
 
-        public SupplierItemsController(ISupplierService supplierService, IItemService itemService)
+        public SupplierCatalogueController(ISupplierService supplierService, IItemService itemService)
         {
             _supplierService = supplierService;
             _itemService = itemService;
@@ -25,7 +25,7 @@ namespace ProcurementAssistant.Controllers
                 return this.InvalidRequest();
             }
 
-            SupplierItemsViewModel viewModel = new SupplierItemsViewModel { Suppliers = _supplierService.GetSuppliers() };
+            SupplierCatalogueViewModel viewModel = new SupplierCatalogueViewModel { Suppliers = _supplierService.GetSuppliers() };
 
             if (supplierId is not null)
             {

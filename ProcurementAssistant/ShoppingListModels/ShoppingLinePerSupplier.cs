@@ -1,4 +1,4 @@
-namespace ProcurementAssistant.Models.ShoppingListModels;
+namespace ProcurementAssistant.ShoppingListModels;
 
 public record ShoppingLinePerSupplier(RequestedItem Item, SupplierOffer Offer)
 {

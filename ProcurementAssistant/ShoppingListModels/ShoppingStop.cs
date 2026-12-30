@@ -1,4 +1,4 @@
-namespace ProcurementAssistant.Models.ShoppingListModels;
+namespace ProcurementAssistant.ShoppingListModels;
 
 public record ShoppingStop(
     string SupplierName,

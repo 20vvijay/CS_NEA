@@ -1,3 +1,3 @@
-namespace ProcurementAssistant.Models.ShoppingListModels;
+namespace ProcurementAssistant.ShoppingListModels;
 
 public record ShoppingTrip(DateTime LeaveAt, DateTime LeaveBy, DateTime ArriveAt, DateTime FinishAt, DateTime BackAt);

@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using ProcurementAssistant.CommonModels;
-using ProcurementAssistant.Models;
 
 namespace ProcurementAssistant.Controllers
 {
